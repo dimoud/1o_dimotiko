@@ -146,23 +146,15 @@ def ypo(r, etos):
   <p>Τα κείμενα και οι φωτογραφίες ανήκουν στη σχολική μονάδα· η αναδημοσίευση φωτογραφιών μαθητών δεν επιτρέπεται.</p>{admin}
  </div>
  <hr class="ec-rule">
- <div class="expertease-credit">
+ <div class="expertease-credit ec-xorigia">
   <div class="ec-layer ec-layer--credit">
-   <span class="ec-copy">© {etos} · Με επιφύλαξη παντός δικαιώματος</span>
+   <span class="ec-copy">© {etos} 1ο Δημοτικό Σχολείο Πολίχνης · Με επιφύλαξη παντός δικαιώματος</span>
    <span class="ec-divider"></span>
-   <a href="https://expertease.eu/webdesign" target="_blank" rel="noopener" class="ec-brand">
-    <span class="ec-label">Designed by</span>
+   <span class="ec-brand">
+    <span class="ec-label">Σχεδιασμός και ανάπτυξη ιστοσελίδας: ευγενική, αφιλοκερδής χορηγία της</span>
     <img src="/static/logo_expertease.png" alt="" class="ec-logo" width="20" height="20">
-    <span class="ec-name">Expertease Designs</span><span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span>
-   </a>
-  </div>
-  <div class="ec-layer ec-layer--ad" aria-hidden="true">
-   <div class="ec-ad-ring"><div class="ec-ad-logo"><img src="/static/logo_expertease.png" alt=""></div></div>
-   <div class="ec-ad-text">
-    <span class="ec-ad-question">Like this site?</span>
-    <a href="https://expertease.eu/webdesign" target="_blank" rel="noopener" class="ec-ad-cta" tabindex="-1">Let's build yours
-     <span class="ec-ad-arrow"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="6.5" x2="11" y2="6.5"/><polyline points="7,2.5 11,6.5 7,10.5"/></svg></span></a>
-   </div>
+    <span class="ec-name">Expertease Designs</span>
+   </span>
   </div>
  </div>
 </footer>'''

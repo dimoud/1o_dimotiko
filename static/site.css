@@ -671,3 +671,15 @@ html.anim-ready .net-intro .btn{transition:transform .25s cubic-bezier(.2,1.01,.
 .page-grid{padding-bottom:var(--sec)}
 @media (min-width:1024px){.page-grid{grid-template-columns:minmax(0,1fr) 300px;gap:44px}.page-grid>.side{position:sticky;top:24px}}
 @media (min-width:1024px){.page-grid>.main{align-self:stretch;display:flex;flex-direction:column;min-width:0}.page-grid>.main>*{min-width:0}.page-grid>.main>.post-nav{margin-top:auto;padding-top:36px}.page-grid>.main>.post-nav{margin-bottom:0}}
+
+/* Υποσέλιδο: μόνο ένδειξη χορηγίας, χωρίς σύνδεσμο και χωρίς διαφημιστική εναλλαγή (σχολική ιστοσελίδα, 17/11/2026) */
+.expertease-credit.ec-xorigia{height:auto;padding:18px 5% 22px;margin-bottom:0;overflow:visible}
+.expertease-credit.ec-xorigia::before{display:none;animation:none}
+.ec-xorigia .ec-layer{position:relative;inset:auto;padding:0;flex-direction:column;gap:8px;text-align:center}
+.ec-xorigia .ec-layer--credit{animation:none;opacity:1;transform:none}
+.ec-xorigia .ec-divider{display:none}
+.ec-xorigia .ec-copy,.ec-xorigia .ec-label,.ec-xorigia .ec-name{white-space:normal;text-transform:none;letter-spacing:.2px;font-size:13px}
+.ec-xorigia .ec-name{font-weight:700}
+.ec-xorigia .ec-brand{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:0;cursor:default;opacity:1}
+.ec-xorigia .ec-brand::after{content:none}
+.ec-xorigia .ec-brand:hover{opacity:1}
