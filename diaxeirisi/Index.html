@@ -1668,20 +1668,32 @@ function fortosiProsopon_() {
   }).catch(function (e) { PROSOPA.fortosi = null; throw e; });
   return PROSOPA.fortosi;
 }
-function vresProsopa_(cv) {
-  var opt = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.3, maxResults: 200 }), W = cv.width, H = cv.height;
+function vresProsopa_(cv, proodos) {
+  /* 18/11/2026: η εικόνα μικραίνει στα ~512 px του μοντέλου, άρα σε ομαδική φωτογραφία 1600 px ένα πρόσωπο 40 px
+     γινόταν 13 px και χανόταν (σε φωτογραφία αίθουσας: 1 πρόσωπο αντί για 27). Τώρα: ολόκληρη + τρία επίπεδα
+     πλέγματος (60%, 38%, 24% της μεγάλης πλευράς, επικάλυψη 30%), ώστε κάθε πρόσωπο να φτάνει στο μοντέλο σε κλίμακα
+     κοντά στην πραγματική. Χωρίς κάρτα γραφικών (πολύ πιο αργό): τα δύο πρώτα επίπεδα. */
+  var opt = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.25, maxResults: 300 }), W = cv.width, H = cv.height, M = Math.max(W, H);
+  var epipeda = faceapi.tf.getBackend && faceapi.tf.getBackend() === 'cpu' ? [0.6, 0.38] : [0.6, 0.38, 0.24];
   var kom = [[0, 0, W, H]];
-  if (Math.max(W, H) > 700) {   // 2×2 κομμάτια με 20% επικάλυψη
-    var w = Math.round(W * 0.6), h = Math.round(H * 0.6);
-    kom.push([0, 0, w, h], [W - w, 0, w, h], [0, H - h, w, h], [W - w, H - h, w, h]);
-  }
-  var ola = [];
+  epipeda.forEach(function (f) {
+    var t = Math.round(M * f); if (t < 220 || t >= M) return;
+    var st = Math.round(t * 0.7), w = Math.min(t, W), h = Math.min(t, H);
+    for (var y = 0; ; y += st) {
+      var y0 = Math.min(y, H - h);
+      for (var x = 0; ; x += st) { var x0 = Math.min(x, W - w); kom.push([x0, y0, w, h]); if (x0 + w >= W) break; }
+      if (y0 + h >= H) break;
+    }
+  });
+  var ola = [], n = 0;
   return kom.reduce(function (pr, k) {
     return pr.then(function () {
       var c = document.createElement('canvas'); c.width = k[2]; c.height = k[3];
       c.getContext('2d').drawImage(cv, k[0], k[1], k[2], k[3], 0, 0, k[2], k[3]);
       return faceapi.detectAllFaces(c, opt).then(function (r) {
-        r.forEach(function (d) { var b = d.box; ola.push({ x: b.x + k[0], y: b.y + k[1], w: b.width, h: b.height, s: d.score }); });
+        r.forEach(function (d) { var b = d.box; if (b.width > 0.6 * M) return;
+          ola.push({ x: b.x + k[0], y: b.y + k[1], w: b.width, h: b.height, s: d.score }); });
+        n++; if (proodos) proodos(n, kom.length);
       });
     });
   }, Promise.resolve()).then(function () {   // ένωση διπλών (ίδιο πρόσωπο από δύο κομμάτια)
@@ -1727,10 +1739,10 @@ function elegxosTholosis_(data, onoma) {
       cv.width = orig.width; cv.height = orig.height;
       function zografise() {
         ctx.drawImage(orig, 0, 0); kout.forEach(function (b) { tholosi_(ctx, orig, b); });
-        msgE.textContent = kout.length ? 'Θόλωσαν ' + kout.length + (kout.length === 1 ? ' πρόσωπο.' : ' πρόσωπα.') : 'Δεν βρέθηκε πρόσωπο. Αν υπάρχει, πατήστε πάνω του.';
+        msgE.textContent = kout.length ? 'Θόλωσαν ' + kout.length + (kout.length === 1 ? ' πρόσωπο.' : ' πρόσωπα.') + (kout.length >= 6 ? ' Σε φωτογραφίες με πολύ κόσμο ξεφεύγουν συχνά πρόσωπα στο πλάι (προφίλ) ή μισοκρυμμένα: κοιτάξτε κάθε σειρά.' : '') : 'Δεν βρέθηκε πρόσωπο. Αν υπάρχει, πατήστε πάνω του.';
       }
       ctx.drawImage(orig, 0, 0);
-      fortosiProsopon_().then(function () { return vresProsopa_(orig); }).then(function (r) { kout = r; zografise(); okB.disabled = false; },
+      fortosiProsopon_().then(function () { return vresProsopa_(orig, function (i, n) { msgE.textContent = 'Ψάχνω πρόσωπα στη φωτογραφία… ' + Math.round(100 * i / n) + '%'; }); }).then(function (r) { kout = r; zografise(); okB.disabled = false; },
         function (e) { try { console.warn('θόλωση:', e); } catch (x) {} msgE.textContent = 'Η αυτόματη αναζήτηση προσώπων δεν έγινε σε αυτόν τον υπολογιστή. Πατήστε πάνω σε κάθε πρόσωπο για να το θολώσετε.'; okB.disabled = false; });
       cv.addEventListener('click', function (e) {
         var r = cv.getBoundingClientRect(), k = cv.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
