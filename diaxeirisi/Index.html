@@ -456,7 +456,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{padding:6px;border
   <div class="step"><span class="n">1</span><h3>Τίτλος</h3></div>
   <input class="title-in" id="p-titl" type="text">
   <label style="display:flex;gap:10px;align-items:center;margin:10px 0 0;font-weight:700" title="Σε ποιο μενού της ιστοσελίδας εμφανίζεται η σελίδα">Μενού:
-   <select class="field" id="p-omada" style="max-width:320px;margin:0"><option value="sxoleio">🏫 Το Σχολείο μας</option><option value="zoi">🌱 Σχολική Ζωή</option><option value="goneis">👪 Γονείς και Κηδεμόνες</option></select></label>
+   <select class="field" id="p-omada" style="max-width:320px;margin:0"><option value="sxoleio">🏫 Το Σχολείο μας</option><option value="zoi">🌱 Σχολική Ζωή</option><option value="goneis">👪 Γονείς και Κηδεμόνες</option><option value="diktya" hidden>🤝 Δίκτυα και Προγράμματα</option></select></label>
   <div class="step"><span class="n">2</span><h3>Σύντομη περιγραφή <span class="opt">(μία πρόταση)</span></h3></div>
   <input class="field" id="p-per" type="text">
   <div class="step"><span class="n">3</span><h3>Κείμενο</h3></div>
@@ -2009,7 +2009,7 @@ function selidaAnartisis_(a, fot) {
     '<div class="wrap post-body">' + galH + '</div></article>';
 }
 var OMADES_SELIDON = [['sxoleio', '🏫 Το Σχολείο μας'], ['zoi', '🌱 Σχολική Ζωή'], ['goneis', '👪 Γονείς και Κηδεμόνες']];
-function omadaTitlos_(o) { return o === 'goneis' ? 'Γονείς και Κηδεμόνες' : o === 'zoi' ? 'Σχολική Ζωή' : 'Το Σχολείο μας'; }
+function omadaTitlos_(o) { return o === 'diktya' ? 'Δίκτυα και Προγράμματα' : o === 'goneis' ? 'Γονείς και Κηδεμόνες' : o === 'zoi' ? 'Σχολική Ζωή' : 'Το Σχολείο μας'; }
 function selidaSelidas_(s) {   // μόνιμη σελίδα (Σύλλογος Γονέων, Έντυπα κ.λπ.) όπως το build.py (stathera)
   var om = omadaTitlos_(PCUR && ($('p-omada') ? $('p-omada').value : PCUR.omada));
   var docs = (s.arxeia || []).length ? '<section class="docs"><h2 class="h-sec">Έγγραφα</h2><ul class="doc-list">' + s.arxeia.map(function (x) {
@@ -2108,7 +2108,7 @@ function loadPages() {
   run('listaSelidon', [T], function (l) {
     PAGES = l;
     $('pList').innerHTML = l.map(function (s, i) {
-      return '<div class="post" data-i="' + i + '"' + (s.katastasi === 'Αποσυρμένη' ? ' style="opacity:.6"' : '') + '><div class="thumb">' + (s.omada === 'goneis' ? '👪' : s.omada === 'zoi' ? '🌱' : '🏫') + '</div><div class="t"><b>' + esc(s.titlos) + '</b><span class="m">' + esc(s.simeiosi || s.perigrafi || '') + '</span><div><span class="badge b-' + esc(String(s.katastasi).replace(' ', '_')) + '">' + esc(s.katastasi) + '</span></div></div></div>';
+      return '<div class="post" data-i="' + i + '"' + (s.katastasi === 'Αποσυρμένη' ? ' style="opacity:.6"' : '') + '><div class="thumb">' + (s.omada === 'diktya' ? '🤝' : s.omada === 'goneis' ? '👪' : s.omada === 'zoi' ? '🌱' : '🏫') + '</div><div class="t"><b>' + esc(s.titlos) + '</b><span class="m">' + esc(s.simeiosi || s.perigrafi || '') + '</span><div><span class="badge b-' + esc(String(s.katastasi).replace(' ', '_')) + '">' + esc(s.katastasi) + '</span></div></div></div>';
     }).join('') || '<div class="empty">Δεν υπάρχουν σελίδες ακόμα.</div>';
     $('pList').onclick = function (e) { var d = e.target.closest('.post'); if (d) editPage(PAGES[d.dataset.i]); };
   }, 'pList');
@@ -2118,7 +2118,9 @@ function editPage(s) {
   PCUR = JSON.parse(JSON.stringify(s)); PHS = true;
   PCUR.fotografies = (PCUR.fotografies || []).filter(function (f) { return f && f.id; }).map(function (f) { return { id: f.id, perigrafi: f.perigrafi || '' }; });
   if ($('p-tholosi')) $('p-tholosi').checked = false;
-  $('pT').textContent = s.titlos; $('p-titl').value = s.titlos; $('p-omada').value = s.omada || 'sxoleio'; $('p-per').value = s.perigrafi || ''; $('prte').innerHTML = mdToHtml(s.keimeno || ''); istReset($('prte'));
+  $('pT').textContent = s.titlos; $('p-titl').value = s.titlos; $('p-omada').value = s.omada || 'sxoleio';
+  $('p-omada').querySelector('option[value="diktya"]').hidden = s.omada !== 'diktya'; $('p-omada').disabled = s.omada === 'diktya';   // τα δίκτυα μένουν στη δική τους σελίδα
+  $('p-per').value = s.perigrafi || ''; $('prte').innerHTML = mdToHtml(s.keimeno || ''); istReset($('prte'));
   $('p-draft').checked = s.katastasi === 'Πρόχειρο' && !s._nea; drawDocs('pDocs', PCUR.arxeia); drawPhotos(); msg('pMsg', s._nea ? 'Νέα σελίδα: γράψτε το κείμενο και πατήστε «Αποθήκευση και δημοσίευση».' : '', s._nea ? 'info' : ''); nav('page');
   setTimeout(psEpanafora_, 50); BROMIKO = false; parousia_('sel_' + s.id, 'pMsgP');
   $('pAfair').textContent = s.katastasi === 'Αποσυρμένη' ? '♻️ Επαναφορά της σελίδας στην ιστοσελίδα' : '🗑️ Αφαίρεση της σελίδας από την ιστοσελίδα';

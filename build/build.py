@@ -464,7 +464,8 @@ class Istotopos:
                     + '</ul></div>')
             soma = (f'<div class="page-band"><header class="page-head wrap net-head {cc}"><div class="net-logo">{logo}</div><div><p class="label">{esc(d["eidos"])}</p>'
                     f'<h1>{esc(d["titlos"])}</h1>{yp}</div></header></div>'
-                    f'<div class="wrap page-grid net-grid"><div class="main"><div class="prose net-intro"><p class="rv">{esc(d["perigrafi"])}</p>{ext}</div>{rel}</div>'
+                    f'<div class="wrap page-grid net-grid"><div class="main"><div class="prose net-intro"><p class="rv">{esc(d["perigrafi"])}</p>'
+                    f'{md.pros_html(d.get("keimeno") or "")}{ext}</div>{self.gallery(d.get("fotografies") or [], d["titlos"])}{self.arxeia(d.get("arxeia") or [])}{rel}</div>'
                     f'<aside class="side">{arithmoi}{alla}</aside></div>')
             self.grapse(path, titlos=d['titlos'], perigrafi=f'{d["eidos"]}: {d["perigrafi"]}'[:158], soma=soma,
                         diadromi=[('Δίκτυα και Προγράμματα', '/diktya/')])
@@ -616,12 +617,15 @@ class Istotopos:
                     f'<span class="ch-t">{esc(titlos)}</span><span class="ch-d">{esc(keim)}</span>'
                     f'<span class="more" aria-hidden="true">Περισσότερα ›</span></a></li>')
         chapters = ''
+        per = lambda i, ef: (sel.get(i) or {}).get('perigrafi') or ef   # το κείμενο της κάρτας το αλλάζει η Διεύθυνση στον Πίνακα (Σελίδες → περιγραφή)
+        dkp = {d['id']: d for d in self.diktya}
         if 'vivliothiki' in sel:
-            chapters += kef('vivliothiki', 'Σχολική βιβλιοθήκη', 'Δανεισμός βιβλίων Δευτέρα, Πέμπτη και Παρασκευή, δράσεις φιλαναγνωσίας.', '/sxoleio/vivliothiki/')
+            chapters += kef('vivliothiki', 'Σχολική βιβλιοθήκη', per('vivliothiki', 'Δανεισμός βιβλίων και δράσεις φιλαναγνωσίας.'), '/sxoleio/vivliothiki/')
         if 'kipos' in sel:
-            chapters += kef('kipos', 'Σχολικός κήπος', 'Ο λαχανόκηπος που φυτεύουν και φροντίζουν οι μαθητές μας.',
+            chapters += kef('kipos', 'Σχολικός κήπος', per('kipos', 'Ο λαχανόκηπος που φυτεύουν και φροντίζουν οι μαθητές μας.'),
                             '/zoi/kipos/' if sel['kipos'].get('omada') == 'zoi' else '/sxoleio/kipos/')
-        chapters += kef('ksl', 'KIDS SAVE LIVES', 'Πρώτες βοήθειες και ΚΑΡΠΑ για όλη τη σχολική κοινότητα.', '/diktya/kids-save-lives/')
+        if 'kids-save-lives' in dkp:
+            chapters += kef('ksl', dkp['kids-save-lives']['titlos'], 'Πρώτες βοήθειες και ΚΑΡΠΑ για όλη τη σχολική κοινότητα.', '/diktya/kids-save-lives/')
         chapters += kef('aed', 'Υγεία και ασφάλεια', 'Το σχολείο διαθέτει αυτόματο εξωτερικό απινιδωτή (AED).',
                         '/sxoleio/ygeia-asfaleia/' if 'ygeia-asfaleia' in sel else '/diktya/kids-save-lives/')
         deco = ('<div class="hero-deco" aria-hidden="true">'

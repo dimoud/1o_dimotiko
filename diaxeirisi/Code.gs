@@ -37,6 +37,8 @@ var ENOTITES = [
 var TAXEIS = ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'ΣΤ', 'Ένταξη', 'Ολοήμερο'];
 var DIKTYA = [['asfaleia-diadiktyo', 'Ασφάλεια στο Διαδίκτυο'], ['sima-aep', 'ΣΗ.ΜΑ.-Α.Ε.Π.'], ['oikologika', 'Οικολογικά Σχολεία'],
   ['thriving', 'Thriving Schools'], ['laxanokipoi', 'Σχολικοί Λαχανόκηποι'], ['kids-save-lives', 'KIDS SAVE LIVES']];
+/* Περιγραφές των δικτύων όπως ήταν στο periexomeno/diktya.json (06/12/2026): με αυτές μπαίνουν στο Φύλλο την πρώτη φορά. */
+var DIKTYA_PERIGRAFI = {"asfaleia-diadiktyo": "Το σχολείο συμμετέχει σε δράσεις ψηφιακής παιδείας, ασφαλούς χρήσης του διαδικτύου και πρόληψης του διαδικτυακού εκφοβισμού.", "sima-aep": "Το δίκτυο προάγει τη δημιουργικότητα, τη συνεργασία, την ενεργό πολιτειότητα και την κοινωνική υπευθυνότητα.", "oikologika": "Το σχολείο συμμετέχει στο δίκτυο της Ελληνικής Εταιρίας Προστασίας της Φύσης (ΕΕΠΦ). Για το σχολικό έτος 2026–2027 περιλαμβάνεται η θεματική δράση «Δεύτερη Ζωή», σε συνεργασία με τη Re-Battery, με επίκεντρο την ανακύκλωση και την κυκλική οικονομία.", "thriving": "Το πρόγραμμα προωθεί την ψυχική υγεία, την ευημερία, τη συμπερίληψη και τη δημιουργία θετικού σχολικού περιβάλλοντος. Οι εκπαιδευτικοί επιμορφώνονται σε μηνιαίες συναντήσεις, οι μαθητές συμμετέχουν σε δραστηριότητες στην τάξη και οι γονείς σε ενημερωτικές συναντήσεις με τους εκπαιδευτικούς του σχολείου, κατά τα σχολικά έτη 2025–2027.", "laxanokipoi": "Το σχολείο συμμετέχει σε δράσεις περιβαλλοντικής εκπαίδευσης και καλλιέργειας του σχολικού κήπου. Εδώ παρουσιάζονται οι φυτεύσεις, οι δημιουργίες και οι δραστηριότητες των μαθητών.", "kids-save-lives": "Η συνεργασία με τον οργανισμό KIDS SAVE LIVES ευαισθητοποιεί τη σχολική κοινότητα σε θέματα πρώτων βοηθειών, καρδιοπνευμονικής αναζωογόνησης (ΚΑΡΠΑ) και αντιμετώπισης επειγόντων περιστατικών."};
 var SYNEDRIA_ORES = 6, MEGISTES_APOTYXIES = 8, KADOS_MERES = 40;
 
 var P = function () { return PropertiesService.getScriptProperties(); };
@@ -610,8 +612,29 @@ function afairesiFotografias(token, anartisiId, fotoId) {
 
 /* ═══════════════ Σταθερές σελίδες (μόνο Διεύθυνση) ═══════════════ */
 
+/** Τα δίκτυα γίνονται σελίδες του Φύλλου (ομάδα «diktya») την πρώτη φορά που ανοίγουν οι Σελίδες: έτσι η Διεύθυνση
+ *  αλλάζει τίτλο, περιγραφή, κείμενο, φωτογραφίες και έγγραφα από τον Πίνακα (αναφορά 06/12/2026: «δεν μπορώ να μπω στα δίκτυα»).
+ *  Το είδος, ο σύνδεσμος του φορέα και το λογότυπο μένουν στο periexomeno/diktya.json. */
+function sporosDiktyon_() {
+  var rows = diavase_('selides'), ids = {};
+  rows.forEach(function (r) { ids[String(r.id)] = r; });
+  var leipoun = DIKTYA.filter(function (x) { return !ids[x[0]]; });
+  if (!leipoun.length) return 0;
+  var lock = kleidoma_();
+  try {
+    var sh = fyllo_('selides');
+    leipoun.forEach(function (x, i) {
+      prosthese_(sh, 'selides', { id: x[0], omada: 'diktya', seira: DIKTYA.indexOf(x) + 1, titlos: x[1], perigrafi: DIKTYA_PERIGRAFI[x[0]] || '',
+        keimeno: '', fotografies: '[]', arxeia: '[]', simeiosi: '', katastasi: 'Δημοσιευμένη', tropopoiisi: new Date() });
+    });
+  } finally { lock.releaseLock(); }
+  katagrafi_('διεύθυνση', 'Συντήρηση', 'Τα δίκτυα μπήκαν στις Σελίδες', '', leipoun.length + ' δίκτυα');
+  return leipoun.length;
+}
+
 function listaSelidon(token) {
   synedria_(token, 'diefthynsi');
+  try { sporosDiktyon_(); } catch (e) { console.warn('δίκτυα: ' + e); }
   return diavase_('selides').map(function (r) {
     return { id: r.id, omada: r.omada, seira: r.seira, titlos: r.titlos, perigrafi: r.perigrafi, keimeno: r.keimeno,
              simeiosi: r.simeiosi, katastasi: r.katastasi, fotografies: json_(r.fotografies, []), arxeia: json_(r.arxeia, []),
@@ -633,7 +656,7 @@ function apothikefsiSelidas(token, d, dimosiefsi) {
     var allagi = { titlos: d.titlos, perigrafi: d.perigrafi, keimeno: d.keimeno, simeiosi: d.simeiosi || '',
       katastasi: d.katastasi, arxeia: JSON.stringify(d.arxeia || []), fotografies: JSON.stringify(d.fotografies || []), tropopoiisi: new Date(),
       ekdosi: ekd, teleftaios: poios_(s) };
-    if (['sxoleio', 'goneis', 'zoi'].indexOf(d.omada) >= 0 && d.omada !== r.omada) {   // μεταφορά σε άλλο μενού: μπαίνει τελευταία εκεί
+    if (['sxoleio', 'goneis', 'zoi'].indexOf(d.omada) >= 0 && d.omada !== r.omada && r.omada !== 'diktya') {   // τα δίκτυα μένουν δίκτυα   // μεταφορά σε άλλο μενού: μπαίνει τελευταία εκεί
       var seira = 0; diavase_('selides').forEach(function (x) { if (x.omada === d.omada && Number(x.seira) > seira) seira = Number(x.seira); });
       allagi.omada = d.omada; allagi.seira = seira + 1;
     }

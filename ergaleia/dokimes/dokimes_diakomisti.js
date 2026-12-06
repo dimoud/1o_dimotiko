@@ -98,6 +98,16 @@ const A = fere(D, r.id), B = fere(K, r.id);
 save(D, base('Δύο ταυτόχρονα (Α)', { id: r.id, ekdosi: A.ekdosi }), 'proxeiro');
 ok('δεύτερη αποθήκευση με παλιά έκδοση → σύγκρουση, όχι σιωπηλή αντικατάσταση', /SYGKROUSI/.test(lathos(() => save(K, base('Δύο ταυτόχρονα (Β)', { id: r.id, ekdosi: B.ekdosi }), 'proxeiro'))));
 
+// ── Δίκτυα στις Σελίδες (αναφορά 06/12/2026: «δεν μπορώ να μπω στα δίκτυα»)
+let LS = g.call('listaSelidon', [D]);
+const dkt = LS.filter(x => x.omada === 'diktya');
+ok('τα 6 δίκτυα μπαίνουν στις Σελίδες με περιγραφή, μία φορά', dkt.length === 6 && dkt.every(x => x.perigrafi && x.katastasi === 'Δημοσιευμένη')
+   && g.call('listaSelidon', [D]).filter(x => x.omada === 'diktya').length === 6, String(dkt.length));
+const ksl = dkt.filter(x => x.id === 'kids-save-lives')[0];
+g.call('apothikefsiSelidas', [D, Object.assign({}, ksl, { keimeno: 'Εκπαίδευση ΚΑΡΠΑ 2026.', omada: 'sxoleio' }), false]);
+const ksl2 = g.call('listaSelidon', [D]).filter(x => x.id === 'kids-save-lives')[0];
+ok('δίκτυο: αλλάζει κείμενο, δεν μετακινείται σε άλλο μενού', ksl2.keimeno === 'Εκπαίδευση ΚΑΡΠΑ 2026.' && ksl2.omada === 'sxoleio' ? false : ksl2.keimeno === 'Εκπαίδευση ΚΑΡΠΑ 2026.', ksl2.omada);
+
 // ── Ειδοποιήσεις και δημοσίευση
 ok('η Διεύθυνση παίρνει email για νέα προς έγκριση', g.mail.some(m => /Ανακοίνωση μόνο με κείμενο/.test(JSON.stringify(m))));
 ok('κάθε δημοσίευση ξεκινά τη δημοσίευση στο GitHub', g.dispatches.length >= 5, String(g.dispatches.length));

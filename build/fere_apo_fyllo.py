@@ -194,6 +194,23 @@ def main():
                      'simeiosi': f.get('simeiosi') or '', 'katastasi': f.get('katastasi') or 'Πρόχειρο',
                      'fotografies': [y for y in ({'arxeio': foto(x['id']), 'perigrafi': x.get('perigrafi', '')} for x in f.get('fotografies') or []) if y['arxeio']],
                      'arxeia': [arxeio(x) for x in f.get('arxeia') or []]})
+    # Δίκτυα: είδος, σύνδεσμος φορέα και λογότυπο από το periexomeno/diktya.json· τίτλο, περιγραφή, κείμενο,
+    # φωτογραφίες και έγγραφα τα αλλάζει η Διεύθυνση στον Πίνακα (σελίδες ομάδας «diktya» στο Φύλλο).
+    dk = json.load(open(RIZA / 'periexomeno' / 'diktya.json', encoding='utf-8'))
+    dk_f = {f['id']: f for f in d.get('selides', []) if f.get('omada') == 'diktya'}
+    dk_out = []
+    for x in dk:
+        f = dk_f.get(x['id'])
+        if f:
+            if f.get('katastasi') in ('Αποσυρμένη', 'Πρόχειρο'):
+                continue
+            for k in ('titlos', 'perigrafi', 'keimeno'):
+                if f.get(k) not in (None, ''):
+                    x[k] = f[k]
+            x['fotografies'] = [y for y in ({'arxeio': foto(z['id']), 'perigrafi': z.get('perigrafi', '')} for z in f.get('fotografies') or []) if y['arxeio']]
+            x['arxeia'] = [arxeio(z) for z in f.get('arxeia') or []]
+        dk_out.append(x)
+    json.dump(dk_out, open(dd / 'diktya.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if (RIZA / 'periexomeno' / 'selides-wp.json').exists():
         shutil.copy2(RIZA / 'periexomeno' / 'selides-wp.json', dd / 'selides-wp.json')
     json.dump(base, open(dd / 'selides.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
