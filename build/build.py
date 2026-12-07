@@ -40,7 +40,82 @@ def fortose(dedomena, periexomeno):
             s['keimeno'] = w['keimeno']
             s.setdefault('fotografies', w['fotografies'])
             s.setdefault('arxeia', w['arxeia'])
-    return an, sel, j(pick('diktya.json')), j(pick('syndesmoi.json')), j(pick('rythmiseis.json'))
+    r, syndesmoi = j(pick('rythmiseis.json')), j(pick('syndesmoi.json'))
+    if (dd / 'genika.json').exists():
+        r, syndesmoi = efarmogi_genikon(r, syndesmoi, j(dd / 'genika.json'))
+    return an, sel, j(pick('diktya.json')), syndesmoi, r
+
+
+ETIKETES_EPIK = {'διεύθυνση': 'dieythynsi', 'τηλέφωνο': 'tilefono', 'email': 'email', 'e-mail': 'email', 'υπαγωγή': 'ypagogi'}
+
+
+def _xoris_md(t):
+    t = re.sub(r'\{\{[a-z0-9,]+:(.+?)\}\}', r'\1', t or '')
+    return re.sub(r'(\*\*|==|(?<!\w)\*(?!\s))', '', t).strip()
+
+
+def syndesmoi_apo_keimeno(keimeno, palioi):
+    """«### Ομάδα» + «- [Τίτλος](https://…)» → λίστα χρήσιμων συνδέσμων. Με έντονα = και στην αρχική.
+    Δέχεται και «Τίτλος: https://…» ή σκέτη διεύθυνση. Το εικονίδιο της ομάδας κρατιέται από τους παλιούς."""
+    eik = {x['omada']: x.get('eikonidio', 'book') for x in palioi}
+    out, omada = [], 'Χρήσιμοι σύνδεσμοι'
+    for g in (keimeno or '').replace('\r\n', '\n').split('\n'):
+        g = g.strip()
+        if not g:
+            continue
+        h = re.match(r'^#{1,6}\s*(?:\{\w+\}\s*)?(.+)$', g)
+        if h:
+            omada = _xoris_md(h.group(1)) or omada
+            continue
+        kyrios = '**' in g
+        m = re.search(r'\[([^\]]+)\]\((https?://[^)\s]+)\)', g)
+        if m:
+            titlos, url = _xoris_md(m.group(1)), m.group(2)
+        else:
+            u = re.search(r'https?://[^\s<>"\')\]]+[^\s<>"\')\].,;:!?«»]', g)
+            if not u:
+                continue
+            url = u.group(0)
+            titlos = _xoris_md(re.sub(r'^[-*•\d.)\s]+', '', g[:u.start()])).rstrip(' :–-')
+        url = md.katharo_url(url)
+        if not titlos:
+            titlos = re.sub(r'^https?://(www\.)?', '', url).rstrip('/')
+        out.append({'omada': omada, 'eikonidio': eik.get(omada, 'book'), 'titlos': titlos, 'url': url, 'kyrios': kyrios})
+    return out
+
+
+def efarmogi_genikon(r, syndesmoi, g):
+    """Τα «Γενικά της ιστοσελίδας» από τον Πίνακα (σελίδες ομάδας genika) πάνω στις τιμές του αποθετηρίου.
+    Ό,τι λείπει ή είναι κενό μένει όπως ήταν, ώστε ένα λάθος στον Πίνακα να μη σβήσει την αρχική."""
+    r = dict(r)
+    r.setdefault('forma_to', r.get('email', ''))   # η φόρμα στέλνει μόνο στο email που ξέρει το script της (Forma.gs)
+    a = g.get('g-arxiki')
+    if a:
+        if a.get('titlos', '').strip():
+            r['kalosorisma_titlos'] = a['titlos'].strip()
+        if a.get('perigrafi', '').strip():
+            r['kalosorisma'] = a['perigrafi'].strip()
+    e = g.get('g-exofyllo')
+    if e is not None:
+        exo = []
+        for f in e.get('fotografies') or []:
+            per = (f.get('perigrafi') or '').strip()
+            epi, _, tit = per.partition('|') if '|' in per else ('', '', per)
+            exo.append({'arxeio': f['arxeio'], 'epikefalida': epi.strip(), 'titlos': tit.strip(), 'anartisi': f.get('anartisi') or tit.strip()})
+        r['exofyllo'] = exo          # κενή λίστα = αυτόματα από τις πρόσφατες αναρτήσεις
+    sy = g.get('g-syndesmoi')
+    if sy and sy.get('keimeno', '').strip():
+        nea = syndesmoi_apo_keimeno(sy['keimeno'], syndesmoi)
+        if nea:
+            syndesmoi = nea
+    ep = g.get('g-epikoinonia')
+    if ep:
+        for grammi in (ep.get('keimeno') or '').replace('\r\n', '\n').split('\n'):
+            k, _, v = _xoris_md(grammi).lstrip('-• ').partition(':')
+            k, v = k.strip().lower(), re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', v).strip()
+            if k in ETIKETES_EPIK and v:
+                r[ETIKETES_EPIK[k]] = v
+    return r, syndesmoi
 
 
 class Meson:
@@ -183,7 +258,8 @@ class Istotopos:
         for x in list(posts) + list(sel):
             if x.get('keimeno') and 'thess.sch.gr' in x['keimeno']:
                 x['keimeno'] = palio_re.sub(neo, x['keimeno'])
-        self.etos = max(int(p['imerominia'][:4]) for p in posts) if posts else 2026
+        import datetime as _dt   # © του τρέχοντος έτους, όχι μόνο της τελευταίας ανάρτησης
+        self.etos = max([int(p['imerominia'][:4]) for p in posts] + [_dt.date.today().year])
         self.ana_enotita = defaultdict(list)
         for p in posts:   # κύρια θέση σε σελίδα που αποσύρθηκε: η ανάρτηση δεν χάνεται, πάει στις Ανακοινώσεις
             if p.get('enotita') not in ENOTITES and p.get('enotita') not in SELIDES_EN:
@@ -446,7 +522,14 @@ class Istotopos:
             cc = f'c{n % 5 + 1}'
             path = f'/diktya/{d["id"]}/'
             ps = self.ana_diktyo.get(d['id'], [])
+            d.setdefault('eidos', 'Δίκτυο / Πρόγραμμα')
             logo = self.logotypo(d)
+            fot_d = d.get('fotografies') or []
+            if 'logo-ph' in logo and fot_d:   # νέο δίκτυο χωρίς λογότυπο: η πρώτη φωτογραφία του Πίνακα γίνεται εικόνα του
+                e0 = self.meson.eikona(fot_d[0]['arxeio'])
+                if e0:
+                    logo = f'<img src="{e0["800"]}" width="{e0["w"]}" height="{e0["h"]}" alt="" loading="lazy" decoding="async" style="object-fit:cover">'
+                    fot_d = fot_d[1:]
             yp = f'<p class="lead">{esc(d["ypotitlos"])}</p>' if d.get('ypotitlos') else ''
             ext = (f'<p><a class="btn" href="{esc(d["syndesmos"])}" target="_blank" rel="noopener">Επίσημη σελίδα του φορέα'
                    f'<span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span></a></p>') if d.get('syndesmos') else ''
@@ -465,7 +548,7 @@ class Istotopos:
             soma = (f'<div class="page-band"><header class="page-head wrap net-head {cc}"><div class="net-logo">{logo}</div><div><p class="label">{esc(d["eidos"])}</p>'
                     f'<h1>{esc(d["titlos"])}</h1>{yp}</div></header></div>'
                     f'<div class="wrap page-grid net-grid"><div class="main"><div class="prose net-intro"><p class="rv">{esc(d["perigrafi"])}</p>'
-                    f'{md.pros_html(d.get("keimeno") or "")}{ext}</div>{self.gallery(d.get("fotografies") or [], d["titlos"])}{self.arxeia(d.get("arxeia") or [])}{rel}</div>'
+                    f'{md.pros_html(d.get("keimeno") or "")}{ext}</div>{self.gallery(fot_d, d["titlos"])}{self.arxeia(d.get("arxeia") or [])}{rel}</div>'
                     f'<aside class="side">{arithmoi}{alla}</aside></div>')
             self.grapse(path, titlos=d['titlos'], perigrafi=f'{d["eidos"]}: {d["perigrafi"]}'[:158], soma=soma,
                         diadromi=[('Δίκτυα και Προγράμματα', '/diktya/')])
@@ -577,7 +660,8 @@ class Istotopos:
             e = self.meson.eikona(x.get('arxeio', ''))
             if e:
                 p = ana_titlo.get(x.get('anartisi', ''))
-                slides.append(({'url': p['url'] if p else '', 'titlos': x.get('titlos', ''), 'epikefalida': x.get('epikefalida', '')}, e))
+                slides.append(({'url': p['url'] if p else '', 'titlos': x.get('titlos', '') or (p['titlos'] if p else ''),
+                                'epikefalida': x.get('epikefalida', '') or (imerominia(p['imerominia']) if p else ' ')}, e))
         for p in ([] if slides else self.posts):
             if p['enotita'] in ('anakoinoseis', 'goneis'):
                 continue
@@ -626,7 +710,7 @@ class Istotopos:
                             '/zoi/kipos/' if sel['kipos'].get('omada') == 'zoi' else '/sxoleio/kipos/')
         if 'kids-save-lives' in dkp:
             chapters += kef('ksl', dkp['kids-save-lives']['titlos'], 'Πρώτες βοήθειες και ΚΑΡΠΑ για όλη τη σχολική κοινότητα.', '/diktya/kids-save-lives/')
-        chapters += kef('aed', 'Υγεία και ασφάλεια', 'Το σχολείο διαθέτει αυτόματο εξωτερικό απινιδωτή (AED).',
+        chapters += kef('aed', 'Υγεία και ασφάλεια', per('ygeia-asfaleia', 'Το σχολείο διαθέτει αυτόματο εξωτερικό απινιδωτή (AED).'),
                         '/sxoleio/ygeia-asfaleia/' if 'ygeia-asfaleia' in sel else '/diktya/kids-save-lives/')
         deco = ('<div class="hero-deco" aria-hidden="true">'
                 '<span class="hd hd1" data-p="0.18">Α</span><span class="hd hd2" data-p="-0.12">β</span>'
@@ -677,7 +761,8 @@ class Istotopos:
 </div></section>'''
         ld = [{'@context': 'https://schema.org', '@type': ['EducationalOrganization', 'ElementarySchool'], 'name': r['onoma'],
                'alternateName': r['onoma_epiftimo'], 'url': r['tomeas'], 'telephone': '+30' + r['tilefono'].replace(' ', ''),
-               'address': {'@type': 'PostalAddress', 'streetAddress': 'Σχολείου 1', 'postalCode': '56533', 'addressLocality': 'Πολίχνη',
+               'address': {'@type': 'PostalAddress', 'streetAddress': r['dieythynsi'].split(',')[0].strip(),
+                           'postalCode': (re.search(r'\b(\d{3})\s?(\d{2})\b', r['dieythynsi']) or [None, '565', '33'])[1] + (re.search(r'\b(\d{3})\s?(\d{2})\b', r['dieythynsi']) or [None, '565', '33'])[2], 'addressLocality': 'Πολίχνη',
                            'addressRegion': 'Θεσσαλονίκη', 'addressCountry': 'GR'},
                'geo': {'@type': 'GeoCoordinates', 'latitude': r['xartis_lat'], 'longitude': r['xartis_lng']}}]
         self.grapse('/', titlos=f'{r["onoma"]} | Θεσσαλονίκη',
@@ -718,7 +803,7 @@ class Istotopos:
         epiloges = ['Γενική ερώτηση', 'Εγγραφές μαθητών', 'Βεβαιώσεις και έγγραφα', 'Θέμα γονέων και κηδεμόνων', 'Συνεργασία ή πρόταση', 'Ιστοσελίδα']
         opts = '<option value="">Διαλέξτε…</option>' + ''.join(f'<option>{esc(o)}</option>' for o in epiloges)
         return f'''<form id="clientContactForm" class="cform" novalidate data-endpoint="{esc(r.get('forma_url', ''))}">
-  <input type="hidden" name="_to" value="{esc(r['email'])}">
+  <input type="hidden" name="_to" value="{esc(r.get('forma_to') or r['email'])}">
   <input type="hidden" name="_key" value="{esc(r.get('forma_kleidi', ''))}">
   <input type="text" name="_hp" value="" autocomplete="off" tabindex="-1" aria-hidden="true" style="display:none;position:absolute;left:-9999px">
   <div class="cf-row"><div class="cf-f"><label for="f-name">Ονοματεπώνυμο</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>

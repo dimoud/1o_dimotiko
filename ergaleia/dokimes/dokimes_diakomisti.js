@@ -108,6 +108,25 @@ g.call('apothikefsiSelidas', [D, Object.assign({}, ksl, { keimeno: 'Εκπαίδ
 const ksl2 = g.call('listaSelidon', [D]).filter(x => x.id === 'kids-save-lives')[0];
 ok('δίκτυο: αλλάζει κείμενο, δεν μετακινείται σε άλλο μενού', ksl2.keimeno === 'Εκπαίδευση ΚΑΡΠΑ 2026.' && ksl2.omada === 'sxoleio' ? false : ksl2.keimeno === 'Εκπαίδευση ΚΑΡΠΑ 2026.', ksl2.omada);
 
+// ── Γενικά της ιστοσελίδας (07/12/2026): καλωσόρισμα, εξώφυλλο, σύνδεσμοι, επικοινωνία από τον Πίνακα
+const gen = g.call('listaSelidon', [D]).filter(x => x.omada === 'genika');
+ok('τα 4 «Γενικά» μπαίνουν στις Σελίδες με τις τωρινές τιμές', gen.length === 4 && gen.every(x => x.simeiosi && x.katastasi === 'Δημοσιευμένη')
+   && /\[.+\]\(https:/.test(gen.filter(x => x.id === 'g-syndesmoi')[0].keimeno) && gen.filter(x => x.id === 'g-exofyllo')[0].fotografies.length > 0, String(gen.length));
+const exo = gen.filter(x => x.id === 'g-exofyllo')[0];
+g.call('apothikefsiSelidas', [D, Object.assign({}, exo, { omada: 'goneis' }), false]);
+const exo2 = g.call('listaSelidon', [D]).filter(x => x.id === 'g-exofyllo')[0];
+ok('«Γενικά»: δεν μετακινούνται σε μενού, κρατούν τον σύνδεσμο ανάρτησης των φωτογραφιών', exo2.omada === 'genika' && !!exo2.fotografies[0].anartisi, exo2.omada);
+ok('«Γενικά» και δίκτυα δεν γίνονται θέσεις αναρτήσεων', !g.call('epiloges_', []).enotites.some(e => /^s:(g-|kids-save)/.test(e[0])));
+
+const nd = g.call('neaSelida', [D, { titlos: 'eTwinning', omada: 'diktya' }]);
+const prinD = g.call('epiloges_', []).diktya.length;
+g.call('apothikefsiSelidas', [D, Object.assign({}, nd, { perigrafi: 'Ευρωπαϊκή συνεργασία.', katastasi: 'Δημοσιευμένη', ekdosi: 0 }), false]);
+const dk2 = g.call('epiloges_', []).diktya;
+ok('νέο δίκτυο από τον Πίνακα: μπαίνει στις ετικέτες των αναρτήσεων μόνο όταν δημοσιευτεί', nd.omada === 'diktya' && prinD === 6 && dk2.length === 7 && dk2[6][0] === nd.id, JSON.stringify(dk2.slice(-1)));
+g.call('afairesiSelidas', [D, 'thriving']);
+ok('αποσυρμένο δίκτυο φεύγει από τις ετικέτες', !g.call('epiloges_', []).diktya.some(x => x[0] === 'thriving'));
+g.call('afairesiSelidas', [D, 'thriving', true]);
+
 // ── Ειδοποιήσεις και δημοσίευση
 ok('η Διεύθυνση παίρνει email για νέα προς έγκριση', g.mail.some(m => /Ανακοίνωση μόνο με κείμενο/.test(JSON.stringify(m))));
 ok('κάθε δημοσίευση ξεκινά τη δημοσίευση στο GitHub', g.dispatches.length >= 5, String(g.dispatches.length));

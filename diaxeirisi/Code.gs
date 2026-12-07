@@ -39,6 +39,10 @@ var DIKTYA = [['asfaleia-diadiktyo', 'Ασφάλεια στο Διαδίκτυο
   ['thriving', 'Thriving Schools'], ['laxanokipoi', 'Σχολικοί Λαχανόκηποι'], ['kids-save-lives', 'KIDS SAVE LIVES']];
 /* Περιγραφές των δικτύων όπως ήταν στο periexomeno/diktya.json (06/12/2026): με αυτές μπαίνουν στο Φύλλο την πρώτη φορά. */
 var DIKTYA_PERIGRAFI = {"asfaleia-diadiktyo": "Το σχολείο συμμετέχει σε δράσεις ψηφιακής παιδείας, ασφαλούς χρήσης του διαδικτύου και πρόληψης του διαδικτυακού εκφοβισμού.", "sima-aep": "Το δίκτυο προάγει τη δημιουργικότητα, τη συνεργασία, την ενεργό πολιτειότητα και την κοινωνική υπευθυνότητα.", "oikologika": "Το σχολείο συμμετέχει στο δίκτυο της Ελληνικής Εταιρίας Προστασίας της Φύσης (ΕΕΠΦ). Για το σχολικό έτος 2026–2027 περιλαμβάνεται η θεματική δράση «Δεύτερη Ζωή», σε συνεργασία με τη Re-Battery, με επίκεντρο την ανακύκλωση και την κυκλική οικονομία.", "thriving": "Το πρόγραμμα προωθεί την ψυχική υγεία, την ευημερία, τη συμπερίληψη και τη δημιουργία θετικού σχολικού περιβάλλοντος. Οι εκπαιδευτικοί επιμορφώνονται σε μηνιαίες συναντήσεις, οι μαθητές συμμετέχουν σε δραστηριότητες στην τάξη και οι γονείς σε ενημερωτικές συναντήσεις με τους εκπαιδευτικούς του σχολείου, κατά τα σχολικά έτη 2025–2027.", "laxanokipoi": "Το σχολείο συμμετέχει σε δράσεις περιβαλλοντικής εκπαίδευσης και καλλιέργειας του σχολικού κήπου. Εδώ παρουσιάζονται οι φυτεύσεις, οι δημιουργίες και οι δραστηριότητες των μαθητών.", "kids-save-lives": "Η συνεργασία με τον οργανισμό KIDS SAVE LIVES ευαισθητοποιεί τη σχολική κοινότητα σε θέματα πρώτων βοηθειών, καρδιοπνευμονικής αναζωογόνησης (ΚΑΡΠΑ) και αντιμετώπισης επειγόντων περιστατικών."};
+/* «Γενικά της ιστοσελίδας» (07/12/2026): καλωσόρισμα, φωτογραφίες εξωφύλλου, χρήσιμοι σύνδεσμοι, στοιχεία επικοινωνίας.
+ *  Μέχρι τότε ήταν μόνο στο αποθετήριο (periexomeno/rythmiseis.json, syndesmoi.json) και η Διεύθυνση δεν μπορούσε να τα αλλάξει.
+ *  Μπαίνουν στο Φύλλο ως σελίδες ομάδας «genika» την πρώτη φορά, με τις τιμές που έχει τώρα η ιστοσελίδα. */
+var GENIKA = [{"id": "g-arxiki", "titlos": "Καλώς ήρθατε στο 1ο Δημοτικό Σχολείο Πολίχνης!", "perigrafi": "Με οδηγό τα όνειρα των παιδιών, τη χαρά της γνώσης και τη δύναμη της συνεργασίας, δημιουργούμε καθημερινά ένα σχολείο γεμάτο ζωή, αγάπη και ελπίδα.", "keimeno": "", "fotografies": [], "simeiosi": "Αρχική σελίδα, καλωσόρισμα: ο Τίτλος μπαίνει με έντονα γράμματα και η Σύντομη περιγραφή ακολουθεί, κάτω από το όνομα του σχολείου."}, {"id": "g-exofyllo", "titlos": "Φωτογραφίες εξωφύλλου της αρχικής", "perigrafi": "", "keimeno": "", "fotografies": [{"id": "r2026-toixografia-gi", "perigrafi": "2ο Πανελλήνιο Βραβείο Τοιχογραφίας | «Όλοι μαζί για τη Γη»", "anartisi": "2ο Πανελλήνιο Βραβείο στον Διαγωνισμό Τοιχογραφίας Αειφόρου Σχολείου"}, {"id": "r2026-zografoi-a1", "perigrafi": "Τμήμα Α1 | «Αστερισμοί» · Ζουάν Μιρό", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-a2", "perigrafi": "Τμήμα Α2 | «Τα χρυσόψαρα» · Ανρί Ματίς", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-b1", "perigrafi": "Τμήμα Β1 | «Γκερνίκα» · Πάμπλο Πικάσο", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-b2", "perigrafi": "Τμήμα Β2 | «Το κάστρο και ο ήλιος» · Πάουλ Κλέε", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-g1", "perigrafi": "Τμήμα Γ1 | «Η κραυγή» · Έντβαρντ Μουνκ", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-g2", "perigrafi": "Τμήμα Γ2 | «Τα νούφαρα» · Κλωντ Μονέ", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-d1", "perigrafi": "Τμήμα Δ1 | «Το μεγάλο κύμα» · Κατσουσίκα Χοκουσάι", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-d2", "perigrafi": "Τμήμα Δ2 | «Τα μπλε πουλιά» · Αλέκος Φασιανός", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-e1", "perigrafi": "Τμήμα Ε1 | «Η έναστρη νύχτα» · Βίνσεντ βαν Γκογκ", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-e2", "perigrafi": "Τμήμα Ε2 | «Το κορίτσι με το μαργαριταρένιο σκουλαρίκι» · Γιοχάνες Βερμέερ", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-st1", "perigrafi": "Τμήμα ΣΤ1 | «Το φιλί» · Γκούσταβ Κλιμτ", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-st2", "perigrafi": "Τμήμα ΣΤ2 | «Μόνα Λίζα» · Λεονάρντο ντα Βίντσι", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}, {"id": "r2026-zografoi-st3", "perigrafi": "Τμήμα ΣΤ3 | «Τσίκι-Τσίκι» · Αλέξης Ακριθάκης", "anartisi": "13 έργα εμπνευσμένα από μεγάλους ζωγράφους"}], "simeiosi": "Αρχική σελίδα, φωτογραφίες που εναλλάσσονται δεξιά. Λεζάντα: «Μικρή επικεφαλίδα | Τίτλος» (π.χ. «Τμήμα Α1 | Αστερισμοί»). Αν σβήσετε όλες τις φωτογραφίες, η αρχική δείχνει αυτόματα φωτογραφίες από τις πιο πρόσφατες αναρτήσεις."}, {"id": "g-syndesmoi", "titlos": "Χρήσιμοι σύνδεσμοι", "perigrafi": "", "keimeno": "### Ψηφιακά βιβλία και εκπαιδευτικό υλικό\n- **[Διαδραστικά Σχολικά Βιβλία](https://ebooks.edu.gr/ebooks/)**\n- [Φωτόδεντρο](https://photodentro.edu.gr/)\n- [Ψηφιακό Σχολείο](https://dschool.edu.gr/)\n- [Ελληνική Ιστορία (Ίδρυμα Μείζονος Ελληνισμού)](https://www.fhw.gr/chronos/gr/)\n- [Λεξικό της κοινής νεοελληνικής (Ίδρυμα Τριανταφυλλίδη)](https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/index.html)\n\n### Εκπαιδευτικές πλατφόρμες\n- **[Πανελλήνιο Σχολικό Δίκτυο](https://www.sch.gr/)**\n- **[Ψηφιακή Εκπαιδευτική Πλατφόρμα e-me](https://e-me.edu.gr/)**\n- **[Ηλεκτρονική Σχολική Τάξη eClass](https://eclass.sch.gr/)**\n\n### Εκπαιδευτικοί και θεσμικοί φορείς\n- **[Υπουργείο Παιδείας](https://www.minedu.gov.gr/)**\n- [Ινστιτούτο Εκπαιδευτικής Πολιτικής](https://www.iep.edu.gr/)\n\n### Ασφάλεια στο Διαδίκτυο\n- **[Ενημερωτικός Κόμβος Ασφάλειας στο Διαδίκτυο του ΠΣΔ](https://internet-safety.sch.gr/)**", "fotografies": [], "simeiosi": "Σελίδα «Χρήσιμοι σύνδεσμοι». Κάθε υπότιτλος είναι μια ομάδα και κάθε σημείο της λίστας ένας σύνδεσμος. Όσοι σύνδεσμοι είναι με έντονα γράμματα εμφανίζονται και στην αρχική σελίδα."}, {"id": "g-epikoinonia", "titlos": "Στοιχεία επικοινωνίας", "perigrafi": "", "keimeno": "Διεύθυνση: Σχολείου 1, 565 33 Πολίχνη\nΤηλέφωνο: 2310 654739\nEmail: mail@1dim-polichn.thess.sch.gr\nΥπαγωγή: Διεύθυνση Π.Ε. Δυτικής Θεσσαλονίκης", "fotografies": [], "simeiosi": "Στοιχεία επικοινωνίας σε όλες τις σελίδες (κάτω μέρος, Επικοινωνία, κουμπί τηλεφώνου). Αλλάξτε μόνο ό,τι υπάρχει μετά την άνω και κάτω τελεία, μία γραμμή για κάθε στοιχείο. Η φόρμα επικοινωνίας στέλνει πάντα στο email του σχολείου (mail@1dim-polichn.thess.sch.gr)."}];
 var SYNEDRIA_ORES = 6, MEGISTES_APOTYXIES = 8, KADOS_MERES = 40;
 
 var P = function () { return PropertiesService.getScriptProperties(); };
@@ -383,7 +387,19 @@ function anaforaSfalmatos(token, perigrafi, plaisio, eikones) {
 /** Ανανέωση των επιλογών στον Πίνακα (κάθε φόρτωση με ενεργή σύνδεση). */
 function epiloges(token) { synedria_(token); return epiloges_(); }
 function epiloges_() {
-  return { enotites: enotitesOles_(), taxeis: TAXEIS, diktya: DIKTYA, katastaseis: KATASTASEIS };
+  return { enotites: enotitesOles_(), taxeis: TAXEIS, diktya: diktyaOla_(), katastaseis: KATASTASEIS };
+}
+/** Δίκτυα για την ετικέτα των αναρτήσεων: τα αρχικά (με τον τίτλο που έχουν τώρα στις Σελίδες) και όσα πρόσθεσε η Διεύθυνση.
+ *  Αποσυρμένο ή πρόχειρο δίκτυο δεν προσφέρεται (07/12/2026). */
+function diktyaOla_() {
+  var sel = {}, nea = [];
+  try {
+    diavase_('selides').forEach(function (r) { if (r.omada === 'diktya') { sel[String(r.id)] = r; if (!DIKTYA.some(function (x) { return x[0] === String(r.id); })) nea.push(r); } });
+  } catch (e) { return DIKTYA; }
+  var energo = function (r) { return !r || r.katastasi === 'Δημοσιευμένη'; };
+  var out = DIKTYA.filter(function (x) { return energo(sel[x[0]]); }).map(function (x) { return [x[0], sel[x[0]] && sel[x[0]].titlos ? String(sel[x[0]].titlos) : x[1]]; });
+  nea.filter(energo).sort(function (a, b) { return Number(a.seira) - Number(b.seira); }).forEach(function (r) { out.push([String(r.id), String(r.titlos)]); });
+  return out;
 }
 
 /* ═══════════════ Αναρτήσεις ═══════════════ */
@@ -619,17 +635,24 @@ function sporosDiktyon_() {
   var rows = diavase_('selides'), ids = {};
   rows.forEach(function (r) { ids[String(r.id)] = r; });
   var leipoun = DIKTYA.filter(function (x) { return !ids[x[0]]; });
-  if (!leipoun.length) return 0;
+  var leipounG = GENIKA.filter(function (x) { return !ids[x.id]; });
+  if (!leipoun.length && !leipounG.length) return 0;
   var lock = kleidoma_();
   try {
-    var sh = fyllo_('selides');
-    leipoun.forEach(function (x, i) {
+    var sh = fyllo_('selides'), tora = diavase_('selides').map(function (r) { return String(r.id); });   // ξανά, μέσα στο κλείδωμα
+    leipoun.forEach(function (x) {
+      if (tora.indexOf(x[0]) >= 0) return;
       prosthese_(sh, 'selides', { id: x[0], omada: 'diktya', seira: DIKTYA.indexOf(x) + 1, titlos: x[1], perigrafi: DIKTYA_PERIGRAFI[x[0]] || '',
         keimeno: '', fotografies: '[]', arxeia: '[]', simeiosi: '', katastasi: 'Δημοσιευμένη', tropopoiisi: new Date() });
     });
+    leipounG.forEach(function (x, i) {
+      if (tora.indexOf(x.id) >= 0) return;
+      prosthese_(sh, 'selides', { id: x.id, omada: 'genika', seira: GENIKA.indexOf(x) + 1, titlos: x.titlos, perigrafi: x.perigrafi, keimeno: x.keimeno,
+        fotografies: JSON.stringify(x.fotografies || []), arxeia: '[]', simeiosi: x.simeiosi, katastasi: 'Δημοσιευμένη', tropopoiisi: new Date() });
+    });
   } finally { lock.releaseLock(); }
-  katagrafi_('διεύθυνση', 'Συντήρηση', 'Τα δίκτυα μπήκαν στις Σελίδες', '', leipoun.length + ' δίκτυα');
-  return leipoun.length;
+  katagrafi_('διεύθυνση', 'Συντήρηση', 'Δίκτυα και Γενικά της ιστοσελίδας μπήκαν στις Σελίδες', '', (leipoun.length + leipounG.length) + ' σελίδες');
+  return leipoun.length + leipounG.length;
 }
 
 function listaSelidon(token) {
@@ -656,7 +679,7 @@ function apothikefsiSelidas(token, d, dimosiefsi) {
     var allagi = { titlos: d.titlos, perigrafi: d.perigrafi, keimeno: d.keimeno, simeiosi: d.simeiosi || '',
       katastasi: d.katastasi, arxeia: JSON.stringify(d.arxeia || []), fotografies: JSON.stringify(d.fotografies || []), tropopoiisi: new Date(),
       ekdosi: ekd, teleftaios: poios_(s) };
-    if (['sxoleio', 'goneis', 'zoi'].indexOf(d.omada) >= 0 && d.omada !== r.omada && r.omada !== 'diktya') {   // τα δίκτυα μένουν δίκτυα   // μεταφορά σε άλλο μενού: μπαίνει τελευταία εκεί
+    if (['sxoleio', 'goneis', 'zoi'].indexOf(d.omada) >= 0 && d.omada !== r.omada && r.omada !== 'diktya' && r.omada !== 'genika') {   // τα δίκτυα μένουν δίκτυα   // μεταφορά σε άλλο μενού: μπαίνει τελευταία εκεί
       var seira = 0; diavase_('selides').forEach(function (x) { if (x.omada === d.omada && Number(x.seira) > seira) seira = Number(x.seira); });
       allagi.omada = d.omada; allagi.seira = seira + 1;
     }
@@ -682,7 +705,7 @@ function neaSelida(token, d) {
   synedria_(token, 'diefthynsi');
   var tit = String((d && d.titlos) || '').trim();
   if (tit.length < 3) throw new Error('Γράψτε τίτλο για τη νέα σελίδα (τουλάχιστον 3 γράμματα).');
-  var om = ['goneis', 'zoi'].indexOf(d.omada) >= 0 ? d.omada : 'sxoleio';
+  var om = ['goneis', 'zoi', 'diktya'].indexOf(d.omada) >= 0 ? d.omada : 'sxoleio';   // diktya: νέο δίκτυο ή πρόγραμμα (07/12/2026)
   var lock = kleidoma_();
   try {
     var rows = diavase_('selides'), ids = rows.map(function (r) { return String(r.id); });

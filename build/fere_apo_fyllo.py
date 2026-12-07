@@ -210,7 +210,37 @@ def main():
             x['fotografies'] = [y for y in ({'arxeio': foto(z['id']), 'perigrafi': z.get('perigrafi', '')} for z in f.get('fotografies') or []) if y['arxeio']]
             x['arxeia'] = [arxeio(z) for z in f.get('arxeia') or []]
         dk_out.append(x)
+    # Νέα δίκτυα ή προγράμματα που πρόσθεσε η Διεύθυνση από τον Πίνακα (υπάρχουν μόνο στο Φύλλο)
+    gnosta = {x['id'] for x in dk}
+    for f in sorted(dk_f.values(), key=lambda f: float(f.get('seira') or 99) if str(f.get('seira') or '').replace('.', '', 1).isdigit() else 99):
+        if f['id'] in gnosta or f.get('katastasi') != 'Δημοσιευμένη':
+            continue
+        try:
+            fot = [y for y in ({'arxeio': foto(z['id']), 'perigrafi': z.get('perigrafi', '')} for z in f.get('fotografies') or []) if y['arxeio']]
+        except Exception as e:
+            print(f'  φωτογραφίες δικτύου {f["id"]}: {e}', file=sys.stderr)
+            fot = []
+        dk_out.append({'id': f['id'], 'seira': 100 + len(dk_out), 'titlos': f.get('titlos') or f['id'], 'eidos': 'Δίκτυο / Πρόγραμμα',
+                       'perigrafi': f.get('perigrafi') or '', 'keimeno': f.get('keimeno') or '', 'fotografies': fot,
+                       'arxeia': [arxeio(z) for z in f.get('arxeia') or []]})
     json.dump(dk_out, open(dd / 'diktya.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # Γενικά της ιστοσελίδας (καλωσόρισμα, εξώφυλλο, χρήσιμοι σύνδεσμοι, επικοινωνία): σελίδες ομάδας «genika».
+    # Μόνο οι δημοσιευμένες· αν μία λείπει ή αποσυρθεί, το build κρατά τις τιμές του αποθετηρίου.
+    genika = {}
+    for f in d.get('selides', []):
+        if f.get('omada') != 'genika' or f.get('katastasi') != 'Δημοσιευμένη':
+            continue
+        fot = []
+        for z in f.get('fotografies') or []:
+            try:
+                rel = foto(z['id']) if z.get('id') else None
+            except Exception as e:
+                print(f'  φωτογραφία γενικών {z.get("id")}: {e} (παραλείπεται)', file=sys.stderr)
+                rel = None
+            if rel:
+                fot.append({'arxeio': rel, 'perigrafi': z.get('perigrafi', ''), 'anartisi': z.get('anartisi', '')})
+        genika[f['id']] = {'titlos': f.get('titlos') or '', 'perigrafi': f.get('perigrafi') or '', 'keimeno': f.get('keimeno') or '', 'fotografies': fot}
+    json.dump(genika, open(dd / 'genika.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if (RIZA / 'periexomeno' / 'selides-wp.json').exists():
         shutil.copy2(RIZA / 'periexomeno' / 'selides-wp.json', dd / 'selides-wp.json')
     json.dump(base, open(dd / 'selides.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

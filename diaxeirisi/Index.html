@@ -446,8 +446,8 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{padding:6px;border
 <!-- ═══ Σελίδες (Διεύθυνση) ═══ -->
 <section id="v-pages" class="wrap hidden">
  <h2>Σελίδες του σχολείου</h2>
- <p class="muted">Σύλλογος διδασκόντων, ωράριο, βιβλιοθήκη, έντυπα κ.λπ. Πατήστε μια σελίδα για να την αλλάξετε.</p>
- <p><button class="btn green" onclick="neaSelidaUI()" title="Φτιάχνει νέα σελίδα στο μενού «Το Σχολείο μας», «Σχολική Ζωή» ή «Γονείς και Κηδεμόνες»">➕ Νέα σελίδα</button></p>
+ <p class="muted">Σύλλογος διδασκόντων, ωράριο, βιβλιοθήκη, έντυπα κ.λπ. Πατήστε μια σελίδα για να την αλλάξετε.<br>⚙️ = γενικά της ιστοσελίδας (καλωσόρισμα και φωτογραφίες της αρχικής, χρήσιμοι σύνδεσμοι, στοιχεία επικοινωνίας) · 🤝 = δίκτυα και προγράμματα.</p>
+ <p><button class="btn green" onclick="neaSelidaUI()" title="Φτιάχνει νέα σελίδα στο μενού «Το Σχολείο μας», «Σχολική Ζωή», «Γονείς και Κηδεμόνες» ή νέο δίκτυο/πρόγραμμα">➕ Νέα σελίδα</button></p>
  <div id="pList"></div>
 </section>
 <section id="v-page" class="wrap wrap-ed hidden">
@@ -456,7 +456,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{padding:6px;border
   <div class="step"><span class="n">1</span><h3>Τίτλος</h3></div>
   <input class="title-in" id="p-titl" type="text">
   <label style="display:flex;gap:10px;align-items:center;margin:10px 0 0;font-weight:700" title="Σε ποιο μενού της ιστοσελίδας εμφανίζεται η σελίδα">Μενού:
-   <select class="field" id="p-omada" style="max-width:320px;margin:0"><option value="sxoleio">🏫 Το Σχολείο μας</option><option value="zoi">🌱 Σχολική Ζωή</option><option value="goneis">👪 Γονείς και Κηδεμόνες</option><option value="diktya" hidden>🤝 Δίκτυα και Προγράμματα</option></select></label>
+   <select class="field" id="p-omada" style="max-width:320px;margin:0"><option value="sxoleio">🏫 Το Σχολείο μας</option><option value="zoi">🌱 Σχολική Ζωή</option><option value="goneis">👪 Γονείς και Κηδεμόνες</option><option value="diktya" hidden>🤝 Δίκτυα και Προγράμματα</option><option value="genika" hidden>⚙️ Γενικά της ιστοσελίδας</option></select></label>
   <div class="step"><span class="n">2</span><h3>Σύντομη περιγραφή <span class="opt">(μία πρόταση)</span></h3></div>
   <input class="field" id="p-per" type="text">
   <div class="step"><span class="n">3</span><h3>Κείμενο</h3></div>
@@ -809,7 +809,7 @@ function home() {
           '<button class="tile t-list" onclick="openList(\'all\')"><span class="em">📂</span><b>Οι αναρτήσεις</b><span>Δείτε, διορθώστε ή αλλάξτε όσες υπάρχουν</span></button>';
   if (ROLE === 'diefthynsi') {
     t = '<button class="tile t-wait" onclick="openList(\'wait\')"><span class="count" id="waitN">…</span><b>Περιμένουν έγκριση</b><span>Ελέγξτε και δημοσιεύστε</span></button>' + t +
-        '<button class="tile t-pages" onclick="nav(\'pages\')"><span class="em">🏫</span><b>Σελίδες του σχολείου</b><span>Διδάσκοντες, ωράριο, βιβλιοθήκη, έντυπα</span></button>' +
+        '<button class="tile t-pages" onclick="nav(\'pages\')"><span class="em">🏫</span><b>Σελίδες του σχολείου</b><span>Διδάσκοντες, ωράριο, βιβλιοθήκη, δίκτυα, αρχική σελίδα</span></button>' +
         '<button class="tile t-set" onclick="nav(\'settings\')"><span class="em">⚙️</span><b>Ρυθμίσεις</b><span>Κωδικοί, email, ιστορικό</span></button>';
   }
   t += '<button class="tile t-help" onclick="nav(\'odigies\')" style="background:#fff"><span class="em">📖</span><b>Οδηγίες χρήσης</b><span>Βήμα-βήμα: αναρτήσεις, φωτογραφίες, κάδος, Φύλλο</span></button>';
@@ -940,8 +940,8 @@ function loadThumbs(ids) {
   part.forEach(function (i) { THUMBS[i] = null; });
   google.script.run.withSuccessHandler(function (m) {
     Object.keys(m).forEach(function (i) {
-      THUMBS[i] = m[i] || '';
-      document.querySelectorAll('[data-th="' + i + '"]').forEach(function (el) { if (m[i]) { el.style.backgroundImage = 'url(' + m[i] + ')'; el.textContent = ''; } });
+      THUMBS[i] = m[i] || (/^[\w-]{6,}$/.test(i) ? SITE + '/fotografies/drive/' + i + '-800.webp' : '');   // π.χ. φωτογραφίες εξωφύλλου που δεν είναι στο Drive
+      document.querySelectorAll('[data-th="' + i + '"]').forEach(function (el) { if (THUMBS[i]) { el.style.backgroundImage = 'url(' + THUMBS[i] + ')'; el.textContent = ''; } });
     });
     loadThumbs(ids.slice(12));
     if (window._pvRefresh) window._pvRefresh();
@@ -1925,17 +1925,33 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
   var MORFI_RE = /\{\{([a-z0-9,]+):([\s\S]+?)\}\}/g, STOIX_RE = /^\{(aristera|kentro|dexia|plires)\}\s*/;
   function e(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function eq(s) { return e(s).replace(/"/g, '&quot;').replace(/'/g, '&#x27;'); }
+  function katharoUrl(u) {   // ίδιο με build/md.py katharo_url: «https://https//…», κολλημένο «https://» στο τέλος, utm_
+    u = u.replace(/&amp;/g, '&');
+    for (var i = 0; i < 3; i++) { var n = u.replace(/^(https?):\/\/+https?:?\/*/i, '$1://'); if (n === u) break; u = n; }
+    u = u.replace(/(\S)https?:\/*$/, '$1');
+    var q = u.indexOf('?');
+    if (q >= 0) {
+      var base = u.slice(0, q), rest = u.slice(q + 1), fr = '', h = rest.indexOf('#');
+      if (h >= 0) { fr = rest.slice(h + 1); rest = rest.slice(0, h); }
+      var pr = rest.split('&').filter(function (x) { return x && !/^utm_/i.test(x); });
+      u = base + (pr.length ? '?' + pr.join('&') : '') + (fr ? '#' + fr : '');
+    }
+    return u;
+  }
   function syndesmos(url, k) { var ex = url.indexOf('http') === 0; return '<a href="' + url + '"' + (ex ? ' target="_blank" rel="noopener"' : '') + '>' + k + (ex ? '<span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span>' : '') + '</a>'; }
   function inline(s) {
-    s = e(s); var kr = [];
+    s = e(ontotites_(s).replace(/\u00a0/g, ' ')); var kr = [];   // όπως md.apokodikopoiisi: «&amp;» → «&» πριν από τη διαφυγή
     function krata(x) { kr.push(x); return NUL + (kr.length - 1) + NUL; }
-    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^)\s]+)\)/g, function (m, k, u) { return krata(syndesmos(eq(u), k)); });
-    s = s.replace(URL_RE, function (m, u) { return krata(syndesmos(u, u.split('//').slice(1).join('//').replace(/\/+$/, ''))); });
+    s = s.replace(/\[([^\]]+)\]\(#[^)\s]*\)/g, '$1');   // άγκυρες του παλιού WordPress → σκέτο κείμενο (όπως build/md.py)
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^)\s]+)\)/g, function (m, k, u) { return krata(syndesmos(eq(katharoUrl(u)), k)); });
+    s = s.replace(URL_RE, function (m, u) { u = katharoUrl(u); return krata(syndesmos(eq(u), e(u.split('//').slice(1).join('//').replace(/\/+$/, '')))); });
     s = s.replace(MAIL_RE, function (m, a) { return krata('<a href="mailto:' + a + '">' + a + '</a>'); });
     s = s.replace(MORFI_RE, function (m, t, x) { var k = t.split(',').filter(function (z) { return MORFES[z]; }); return k.length ? '<span class="' + k.map(function (z) { return 't-' + z; }).join(' ') + '">' + x + '</span>' : x; });
+    s = s.replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])/g, '* *');   // κολλημένα πλάγια «*α**β*»
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/==(.+?)==/g, '<mark>$1</mark>');
     s = s.replace(/(?<![\p{L}\p{N}_*])\*(?!\s)(.+?)(?<!\s)\*(?![\p{L}\p{N}_*])/gu, '<em>$1</em>');
+    s = s.split('**').join('');
     s = s.split('  \n').join('<br>\n');
     return s.replace(new RegExp(NUL + '(\\d+)' + NUL, 'g'), function (m, i) { return kr[+i]; });
   }
@@ -1959,7 +1975,7 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
     epipedo = epipedo || 2;
     var gr = String(keimeno).replace(/\r\n/g, '\n').split('\n'), out = [], para = [], lista = null, pin = [], stoix = '';
     function kl(al) { return al && al !== 'aristera' ? ' class="al-' + al + '"' : ''; }
-    function kp() { if (para.length) { out.push('<p' + kl(stoix) + '>' + inline(para.join('\n')).replace(/\n/g, ' ') + '</p>'); para = []; } stoix = ''; }
+    function kp() { if (para.length) { var x = inline(para.join('\n')).replace(/\n/g, ' '); if (x.trim()) out.push('<p' + kl(stoix) + '>' + x + '</p>'); para = []; } stoix = ''; }
     function kli() { if (lista) { out.push('<' + lista[0] + '>' + lista[1].map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</' + lista[0] + '>'); lista = null; } }
     function kpi() { if (pin.length) { out.push(pinakas(pin)); pin = []; } }
     gr.forEach(function (g) {
@@ -1969,7 +1985,7 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
       if (!gs) { kp(); kli(); return; }
       var al = '', ms = gs.match(STOIX_RE);
       if (ms) { al = ms[1]; gs = gs.slice(ms[0].length); g = gs + (/  $/.test(g) ? '  ' : ''); if (!gs) return; }
-      if ((m = gs.match(/^(#{1,4})\s+(.*)/))) { kp(); kli(); var h = Math.min(6, epipedo + Math.max(0, m[1].length - 3)); out.push('<h' + h + kl(al) + '>' + inline(m[2].replace(/^[* ]+|[* ]+$/g, '')) + '</h' + h + '>'); return; }
+      if ((m = gs.match(/^(#{1,4})\s+(.*)/))) { kp(); kli(); var h = Math.min(6, epipedo + Math.max(0, m[1].length - 3)); out.push('<h' + h + kl(al) + '>' + inline(m[2].replace(/^[* ]+|[* ]+$/g, '').replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])/g, ' ')) + '</h' + h + '>'); return; }
       if ((m = gs.match(/^(?:[-•·*]|(\d+)[.)])\s+(.*)/)) && gs.indexOf('**') !== 0) { kp(); var tg = m[1] ? 'ol' : 'ul'; if (!lista || lista[0] !== tg) { kli(); lista = [tg, []]; } lista[1].push(m[2]); return; }
       kli();
       if (al && para.length) kp();
@@ -2009,7 +2025,7 @@ function selidaAnartisis_(a, fot) {
     '<div class="wrap post-body">' + galH + '</div></article>';
 }
 var OMADES_SELIDON = [['sxoleio', '🏫 Το Σχολείο μας'], ['zoi', '🌱 Σχολική Ζωή'], ['goneis', '👪 Γονείς και Κηδεμόνες']];
-function omadaTitlos_(o) { return o === 'diktya' ? 'Δίκτυα και Προγράμματα' : o === 'goneis' ? 'Γονείς και Κηδεμόνες' : o === 'zoi' ? 'Σχολική Ζωή' : 'Το Σχολείο μας'; }
+function omadaTitlos_(o) { return o === 'genika' ? 'Γενικά της ιστοσελίδας' : o === 'diktya' ? 'Δίκτυα και Προγράμματα' : o === 'goneis' ? 'Γονείς και Κηδεμόνες' : o === 'zoi' ? 'Σχολική Ζωή' : 'Το Σχολείο μας'; }
 function selidaSelidas_(s) {   // μόνιμη σελίδα (Σύλλογος Γονέων, Έντυπα κ.λπ.) όπως το build.py (stathera)
   var om = omadaTitlos_(PCUR && ($('p-omada') ? $('p-omada').value : PCUR.omada));
   var docs = (s.arxeia || []).length ? '<section class="docs"><h2 class="h-sec">Έγγραφα</h2><ul class="doc-list">' + s.arxeia.map(function (x) {
@@ -2106,9 +2122,11 @@ function decide(p, ok) {
 /* ─── σελίδες ─── */
 function loadPages() {
   run('listaSelidon', [T], function (l) {
+    var RANK = { genika: 0, sxoleio: 1, zoi: 2, goneis: 3, diktya: 4 };
+    l = l.map(function (x, i) { x._i = i; return x; }).sort(function (a, b) { return ((RANK[a.omada] === undefined ? 5 : RANK[a.omada]) - (RANK[b.omada] === undefined ? 5 : RANK[b.omada])) || (a._i - b._i); });
     PAGES = l;
     $('pList').innerHTML = l.map(function (s, i) {
-      return '<div class="post" data-i="' + i + '"' + (s.katastasi === 'Αποσυρμένη' ? ' style="opacity:.6"' : '') + '><div class="thumb">' + (s.omada === 'diktya' ? '🤝' : s.omada === 'goneis' ? '👪' : s.omada === 'zoi' ? '🌱' : '🏫') + '</div><div class="t"><b>' + esc(s.titlos) + '</b><span class="m">' + esc(s.simeiosi || s.perigrafi || '') + '</span><div><span class="badge b-' + esc(String(s.katastasi).replace(' ', '_')) + '">' + esc(s.katastasi) + '</span></div></div></div>';
+      return '<div class="post" data-i="' + i + '"' + (s.katastasi === 'Αποσυρμένη' ? ' style="opacity:.6"' : '') + '><div class="thumb">' + (s.omada === 'genika' ? '⚙️' : s.omada === 'diktya' ? '🤝' : s.omada === 'goneis' ? '👪' : s.omada === 'zoi' ? '🌱' : '🏫') + '</div><div class="t"><b>' + esc(s.titlos) + '</b><span class="m">' + esc(s.simeiosi || s.perigrafi || '') + '</span><div><span class="badge b-' + esc(String(s.katastasi).replace(' ', '_')) + '">' + esc(s.katastasi) + '</span></div></div></div>';
     }).join('') || '<div class="empty">Δεν υπάρχουν σελίδες ακόμα.</div>';
     $('pList').onclick = function (e) { var d = e.target.closest('.post'); if (d) editPage(PAGES[d.dataset.i]); };
   }, 'pList');
@@ -2119,9 +2137,10 @@ function editPage(s) {
   PCUR.fotografies = (PCUR.fotografies || []).filter(function (f) { return f && f.id; }).map(function (f) { return { id: f.id, perigrafi: f.perigrafi || '' }; });
   if ($('p-tholosi')) $('p-tholosi').checked = false;
   $('pT').textContent = s.titlos; $('p-titl').value = s.titlos; $('p-omada').value = s.omada || 'sxoleio';
-  $('p-omada').querySelector('option[value="diktya"]').hidden = s.omada !== 'diktya'; $('p-omada').disabled = s.omada === 'diktya';   // τα δίκτυα μένουν στη δική τους σελίδα
+  ['diktya', 'genika'].forEach(function (o) { $('p-omada').querySelector('option[value="' + o + '"]').hidden = s.omada !== o; });
+  $('p-omada').disabled = s.omada === 'diktya' || s.omada === 'genika';   // δίκτυα και γενικά μένουν στη δική τους ομάδα
   $('p-per').value = s.perigrafi || ''; $('prte').innerHTML = mdToHtml(s.keimeno || ''); istReset($('prte'));
-  $('p-draft').checked = s.katastasi === 'Πρόχειρο' && !s._nea; drawDocs('pDocs', PCUR.arxeia); drawPhotos(); msg('pMsg', s._nea ? 'Νέα σελίδα: γράψτε το κείμενο και πατήστε «Αποθήκευση και δημοσίευση».' : '', s._nea ? 'info' : ''); nav('page');
+  $('p-draft').checked = s.katastasi === 'Πρόχειρο' && !s._nea; drawDocs('pDocs', PCUR.arxeia); drawPhotos(); msg('pMsg', s._nea ? 'Νέα σελίδα: γράψτε το κείμενο και πατήστε «Αποθήκευση και δημοσίευση».' : s.omada === 'genika' ? 'ℹ️ ' + (s.simeiosi || '') : '', s._nea || s.omada === 'genika' ? 'info' : ''); nav('page');
   setTimeout(psEpanafora_, 50); BROMIKO = false; parousia_('sel_' + s.id, 'pMsgP');
   $('pAfair').textContent = s.katastasi === 'Αποσυρμένη' ? '♻️ Επαναφορά της σελίδας στην ιστοσελίδα' : '🗑️ Αφαίρεση της σελίδας από την ιστοσελίδα';
 }
@@ -2131,7 +2150,12 @@ function neaSelidaUI() {
     var ftiaxe = function (om) { run('neaSelida', [T, { titlos: t, omada: om }], function (s) { s._nea = true; PAGES.push(s); editPage(s); }, 'pList'); };
     dlg({ icon: '🧭', title: 'Σε ποιο μενού θα μπει;', text: '«' + t + '»', ok: '🏫 Το Σχολείο μας', noLabel: 'Άλλο μενού…', noValue: 'allo' }, function (v) {
       if (v !== 'allo') { ftiaxe('sxoleio'); return; }
-      dlg({ icon: '🧭', title: 'Σε ποιο μενού θα μπει;', text: '«' + t + '»', ok: '🌱 Σχολική Ζωή', noLabel: '👪 Γονείς και Κηδεμόνες', noValue: 'goneis' }, function (v2) { ftiaxe(v2 === 'goneis' ? 'goneis' : 'zoi'); });
+      var meDiktya = PAGES.some(function (x) { return x.omada === 'diktya'; });   // ο διακομιστής ξέρει από δίκτυα (έκδοση 26+)
+      if (!meDiktya) { dlg({ icon: '🧭', title: 'Σε ποιο μενού θα μπει;', text: '«' + t + '»', ok: '🌱 Σχολική Ζωή', noLabel: '👪 Γονείς και Κηδεμόνες', noValue: 'goneis' }, function (v2) { ftiaxe(v2 === 'goneis' ? 'goneis' : 'zoi'); }); return; }
+      dlg({ icon: '🧭', title: 'Σε ποιο μενού θα μπει;', text: '«' + t + '»', ok: '🌱 Σχολική Ζωή', noLabel: 'Άλλο…', noValue: 'allo' }, function (v2) {
+        if (v2 !== 'allo') { ftiaxe('zoi'); return; }
+        dlg({ icon: '🧭', title: 'Σε ποιο μενού θα μπει;', text: '«' + t + '»', ok: '👪 Γονείς και Κηδεμόνες', noLabel: '🤝 Νέο δίκτυο ή πρόγραμμα', noValue: 'diktya' }, function (v3) { ftiaxe(v3 === 'diktya' ? 'diktya' : 'goneis'); });
+      });
     });
   });
 }
@@ -2146,7 +2170,7 @@ function afairesiSelidasUI() {
 function savePage(pub) {
   if (BUSY) { dlg({ icon: '⏳', title: 'Ανεβαίνουν ακόμα φωτογραφίες', text: 'Περιμένετε λίγα δευτερόλεπτα να τελειώσουν και πατήστε ξανά.', cancel: false }); return; }
   var d = { id: PCUR.id, titlos: $('p-titl').value, perigrafi: $('p-per').value, keimeno: htmlToMd($('prte')), simeiosi: PCUR.simeiosi || '',
-            katastasi: PCUR.katastasi === 'Αποσυρμένη' ? 'Αποσυρμένη' : $('p-draft').checked ? 'Πρόχειρο' : 'Δημοσιευμένη', arxeia: PCUR.arxeia, fotografies: PCUR.fotografies.filter(function (f) { return f.id; }).map(function (f) { return { id: f.id, perigrafi: f.perigrafi || '' }; }),
+            katastasi: PCUR.katastasi === 'Αποσυρμένη' ? 'Αποσυρμένη' : $('p-draft').checked ? 'Πρόχειρο' : 'Δημοσιευμένη', arxeia: PCUR.arxeia, fotografies: PCUR.fotografies.filter(function (f) { return f.id; }).map(function (f) { var o = { id: f.id, perigrafi: f.perigrafi || '' }; if (f.anartisi) o.anartisi = f.anartisi; return o; }),
             ekdosi: PCUR.ekdosi || 0, omada: $('p-omada').value };
   run('apothikefsiSelidas', [T, d, pub], function (r) { prSvise_('ps_' + d.id); PCUR.ekdosi = r.ekdosi; PCUR.omada = d.omada; BROMIKO = false; PCUR.katastasi = d.katastasi; PCUR.keimeno = d.keimeno; PCUR.titlos = d.titlos; PCUR.perigrafi = d.perigrafi; msg('pMsg', '✔ ' + r.minima, 'ok'); }, 'pMsg');
 }

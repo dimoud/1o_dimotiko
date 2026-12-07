@@ -45,11 +45,35 @@ def _morfi(m):
     return f'<span class="{" ".join("t-" + t for t in kl)}">{m.group(2)}</span>' if kl else m.group(2)
 
 
+def katharo_url(u):
+    """Διορθώνει συνηθισμένα λάθη επικόλλησης σε διευθύνσεις (βρέθηκαν στη ζωντανή σελίδα 07/12/2026):
+    «https://https//site.gr», «https://site.gr/selidahttps://» (κολλημένη αρχή της επόμενης διεύθυνσης)
+    και παράμετροι παρακολούθησης «utm_…» (π.χ. ?utm_source=chatgpt.com)."""
+    u = html.unescape(u)
+    for _ in range(3):
+        n = re.sub(r'^(https?)://+https?:?/*', r'\1://', u, flags=re.I)
+        if n == u:
+            break
+        u = n
+    u = re.sub(r'(?<=\S)https?:/*$', '', u)               # «…/selidahttps://» → «…/selida»
+    if '?' in u:
+        base, _, rest = u.partition('?')
+        frag = ''
+        if '#' in rest:
+            rest, _, frag = rest.partition('#')
+        q = [x for x in rest.split('&') if x and not x.lower().startswith('utm_')]
+        u = base + ('?' + '&'.join(q) if q else '') + ('#' + frag if frag else '')
+    return u
+
+
 def _syndesmos(url, keimeno):
     eksoterikos = url.startswith('http')
     attr = ' target="_blank" rel="noopener"' if eksoterikos else ''
     sr = '<span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span>' if eksoterikos else ''
     return f'<a href="{url}"{attr}>{keimeno}{sr}</a>'
+
+
+_KOLLIMENA = re.compile(r'(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])')
 
 
 def inline(s):
@@ -60,14 +84,17 @@ def inline(s):
         kratimena.append(x)
         return f'\x00{len(kratimena) - 1}\x00'
 
+    s = re.sub(r'\[([^\]]+)\]\(#[^)\s]*\)', r'\1', s)   # σύνδεσμοι σε άγκυρες του παλιού WordPress: δεν υπάρχουν πια → σκέτο κείμενο
     s = re.sub(r'\[([^\]]+)\]\(((?:https?://|mailto:|/)[^)\s]+)\)',
-               lambda m: krata(_syndesmos(html.escape(m.group(2), quote=True), m.group(1))), s)
-    s = _URL.sub(lambda m: krata(_syndesmos(m.group(1), m.group(1).split('//', 1)[1].rstrip('/'))), s)
+               lambda m: krata(_syndesmos(html.escape(katharo_url(m.group(2)), quote=True), m.group(1))), s)
+    s = _URL.sub(lambda m: (lambda u: krata(_syndesmos(html.escape(u, quote=True), html.escape(u.split('//', 1)[1].rstrip('/'), quote=False))))(katharo_url(m.group(1))), s)
     s = _MAIL.sub(lambda m: krata(f'<a href="mailto:{m.group(1)}">{m.group(1)}</a>'), s)
     s = _MORFI.sub(_morfi, s)
+    s = _KOLLIMENA.sub('* *', s)        # «*α**β*» (δύο πλάγια κολλημένα, από το WordPress) → «*α* *β*»
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'==(.+?)==', r'<mark>\1</mark>', s)
     s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
+    s = s.replace('**', '')             # ό,τι «**» έμεινε χωρίς ζευγάρι δεν φαίνεται στη σελίδα
     s = s.replace('  \n', '<br>\n')
     s = re.sub(r'\x00(\d+)\x00', lambda m: kratimena[int(m.group(1))], s)
     return s
@@ -106,7 +133,9 @@ def pros_html(keimeno, epipedo_titlou=2):
 
     def kleise_para():
         if para:
-            out.append(f'<p{kl(stoix["para"])}>' + inline('\n'.join(para)).replace('\n', ' ') + '</p>')
+            x = inline('\n'.join(para)).replace('\n', ' ')
+            if x.strip():
+                out.append(f'<p{kl(stoix["para"])}>' + x + '</p>')
             para.clear()
         stoix['para'] = ''
 
@@ -141,7 +170,7 @@ def pros_html(keimeno, epipedo_titlou=2):
         if m:
             kleise_para(); kleise_lista()
             h = min(6, epipedo_titlou + max(0, len(m.group(1)) - 3))
-            out.append(f'<h{h}{kl(al)}>{inline(m.group(2).strip("* "))}</h{h}>')
+            out.append(f'<h{h}{kl(al)}>{inline(_KOLLIMENA.sub(" ", m.group(2).strip("* ")))}</h{h}>')   # στον τίτλο το «**» ανάμεσα σε λέξεις είναι κολλημένα πλάγια
             continue
         m = re.match(r'^(?:[-•·*]|(\d+)[.)])\s+(.*)', gs)
         if m and not gs.startswith('**'):
