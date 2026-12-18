@@ -145,7 +145,7 @@ def ypo(r, etos):
  <div class="wrap foot-base">
   <p>Τα κείμενα και οι φωτογραφίες ανήκουν στη σχολική μονάδα· η αναδημοσίευση φωτογραφιών μαθητών δεν επιτρέπεται.</p>{admin}
  </div>
-  <div class="xsig xsig--xorigia"><span class="xsig-copy">© {etos} 1ο Δημοτικό Σχολείο Πολίχνης · Με επιφύλαξη παντός δικαιώματος</span><span class="xsig-a"><span class="xsig-by">Σχεδιασμός και ανάπτυξη ιστοσελίδας: ευγενική, αφιλοκερδής χορηγία της</span><span class="xsig-m" aria-hidden="true"><i></i><i></i><i></i></span><span class="xsig-n">Expertease Designs</span></span></div>
+  <div class="xsig xsig--xorigia"><span class="xsig-a"><span class="xsig-by">Σχεδιασμός και ανάπτυξη ιστοσελίδας: ευγενική, αφιλοκερδής χορηγία της</span><span class="xsig-m" aria-hidden="true"><i></i><i></i><i></i></span><span class="xsig-n">Expertease Designs</span></span><span class="xsig-copy">Με επιφύλαξη παντός δικαιώματος © {etos} 1ο Δημοτικό Σχολείο Πολίχνης</span></div>
 </footer>'''
 
 

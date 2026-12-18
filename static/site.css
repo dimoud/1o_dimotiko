@@ -673,4 +673,4 @@ html.anim-ready .net-intro .btn{transition:transform .25s cubic-bezier(.2,1.01,.
 /* Υποσέλιδο: μόνο ένδειξη χορηγίας, χωρίς σύνδεσμο και χωρίς διαφημιστική εναλλαγή (σχολική ιστοσελίδα, 17/11/2026) */
 /* Υπογραφή: χορηγία, χωρίς σύνδεσμο. Μία γραμμή στον υπολογιστή, αναδιπλώνεται σε στενή οθόνη */
 .xsig--xorigia .xsig-a:hover .xsig-m{transform:none}.xsig--xorigia .xsig-a:hover .xsig-n{background-size:0 1px}
-@media(max-width:1180px){.xsig--xorigia .xsig-copy,.xsig--xorigia .xsig-by{white-space:normal}.xsig--xorigia{flex-direction:column;white-space:normal;gap:4px;padding:14px 20px 18px}.xsig--xorigia .xsig-a{flex-wrap:wrap;justify-content:center;gap:4px 8px;min-height:0}}
+@media(max-width:1180px){.xsig--xorigia .xsig-copy,.xsig--xorigia .xsig-by{white-space:normal}.xsig--xorigia{flex-direction:column;white-space:normal;gap:4px;padding:14px 20px 18px}.xsig.xsig--xorigia .xsig-copy{display:inline;padding-left:0;border-left:0}.xsig--xorigia .xsig-a{flex-wrap:wrap;justify-content:center;gap:4px 8px;min-height:0}}
