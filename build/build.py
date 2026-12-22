@@ -400,6 +400,8 @@ class Istotopos:
         dk = {d['id']: d for d in self.diktya}
         tags += [f'<a class="tag tag-g" href="/diktya/{d}/">{esc(dk[d]["titlos"])}</a>' for d in p.get('diktya', []) if d in dk]
         keim = md.pros_html(p.get('keimeno', ''))
+        if re.fullmatch(r'(wp)?\d+', str(p.get('id', ''))):   # παλιές του WordPress: μονά αστεράκια από λάθος πλάγια («με* το»)· στις νέες μένουν (υποσημειώσεις)
+            keim = re.sub(r'\*(?![^<]*>)', '', keim)
         prev = self.posts[i + 1] if i + 1 < len(self.posts) else None
         nxt = self.posts[i - 1] if i > 0 else None
         nav = '<div class="post-nav" role="navigation" aria-label="Προηγούμενη και επόμενη ανάρτηση">'

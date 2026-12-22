@@ -76,6 +76,15 @@ def _syndesmos(url, keimeno):
 _KOLLIMENA = re.compile(r'(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])')
 
 
+def _emfasi(s):   # έντονα, επισήμανση, πλάγια (και μέσα στον τίτλο συνδέσμου)
+    s = _KOLLIMENA.sub('* *', s)        # «*α**β*» (δύο πλάγια κολλημένα, από το WordPress) → «*α* *β*»
+    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+    s = re.sub(r'==(.+?)==', r'<mark>\1</mark>', s)
+    s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
+    s = s.replace('**', '')             # ό,τι «**» έμεινε χωρίς ζευγάρι δεν φαίνεται στη σελίδα
+    return s
+
+
 def inline(s):
     s = html.escape(apokodikopoiisi(s), quote=False)
     kratimena = []
@@ -86,15 +95,11 @@ def inline(s):
 
     s = re.sub(r'\[([^\]]+)\]\(#[^)\s]*\)', r'\1', s)   # σύνδεσμοι σε άγκυρες του παλιού WordPress: δεν υπάρχουν πια → σκέτο κείμενο
     s = re.sub(r'\[([^\]]+)\]\(((?:https?://|mailto:|/)[^)\s]+)\)',
-               lambda m: krata(_syndesmos(html.escape(katharo_url(m.group(2)), quote=True), m.group(1))), s)
+               lambda m: krata(_syndesmos(html.escape(katharo_url(m.group(2)), quote=True), _emfasi(m.group(1)))), s)
     s = _URL.sub(lambda m: (lambda u: krata(_syndesmos(html.escape(u, quote=True), html.escape(u.split('//', 1)[1].rstrip('/'), quote=False))))(katharo_url(m.group(1))), s)
     s = _MAIL.sub(lambda m: krata(f'<a href="mailto:{m.group(1)}">{m.group(1)}</a>'), s)
     s = _MORFI.sub(_morfi, s)
-    s = _KOLLIMENA.sub('* *', s)        # «*α**β*» (δύο πλάγια κολλημένα, από το WordPress) → «*α* *β*»
-    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
-    s = re.sub(r'==(.+?)==', r'<mark>\1</mark>', s)
-    s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
-    s = s.replace('**', '')             # ό,τι «**» έμεινε χωρίς ζευγάρι δεν φαίνεται στη σελίδα
+    s = _emfasi(s)
     s = s.replace('  \n', '<br>\n')
     s = re.sub(r'\x00(\d+)\x00', lambda m: kratimena[int(m.group(1))], s)
     return s

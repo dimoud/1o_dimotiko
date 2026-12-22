@@ -145,5 +145,25 @@ for (let i = 0; i < 8; i++) { try { g.call('anaforaSfalmatos', [K, 'επανάλ
 ok('όριο αναφορών (10 την ώρα)', /αρκετές/.test(lathos(() => g.call('anaforaSfalmatos', [K, 'πολλές', '{}']))));
 ok('το email του υπεύθυνου δεν είναι στον κώδικα (δημόσιο αποθετήριο)', !/moudiotis|gmail\.com/.test(require('fs').readFileSync(require('path').join(require('./pagkos').RIZA, process.env.CODE_GS || 'diaxeirisi/Code.gs'), 'utf8')));
 
+// ── Η Google δεν φτάνει στο GitHub (21/12/2026: η Διεύθυνση είδε σφάλμα, ενώ η ανάρτηση είχε αποθηκευτεί)
+g.props.GITHUB_TOKEN = g.props.GITHUB_TOKEN || 'x'; g.props.GITHUB_REPO = 'a/b';
+g.githubNekro = true; delete g.cache.gh_runs;
+let rn = null, ln = lathos(() => { rn = save(D, base('Δημοσίευση χωρίς GitHub'), 'dimosiefsi'); });
+ok('GitHub εκτός: η δημοσίευση αποθηκεύεται χωρίς σφάλμα στον χρήστη', !ln && rn.ok && rn.github.ok && rn.github.ekkremei && fere(D, rn.id).katastasi === 'Δημοσιευμένη', ln);
+ok('GitHub εκτός: μπαίνει αυτόματη επανάληψη σε 1 λεπτό, μία φορά', !!g.props.EKKREMEI && g.triggers.filter(t => t.getHandlerFunction() === 'epanalipsiDimosiefsis').length === 1);
+ok('GitHub εκτός: η ένδειξη κατάστασης δεν βγάζει σφάλμα', !lathos(() => g.call('katastasiDimosiefsis', [D])));
+ok('GitHub εκτός: ο φύλακας δεν αποτυγχάνει', !lathos(() => g.call('fylakas', [])) && !!g.props.EKKREMEI);
+g.githubNekro = false; const dn = g.dispatches.length;
+g.call('epanalipsiDimosiefsis', []);
+ok('GitHub ξανά: η εντολή στέλνεται μόνη της και η εκκρεμότητα κλείνει', g.dispatches.length === dn + 1 && /dispatches$/.test(g.dispatches[dn].url) && !g.props.EKKREMEI && !g.triggers.some(t => t.getHandlerFunction() === 'epanalipsiDimosiefsis'));
+g.props.EKKREMEI = String(Date.now()); g.call('fylakas', []);
+ok('εκκρεμότητα που έμεινε: την κλείνει ο φύλακας', !g.props.EKKREMEI);
+const ap1 = fere(D, rn.id), dp = Object.assign(base('Δημοσίευση χωρίς GitHub'), { id: rn.id, keimeno: 'Νέο κείμενο.', ekdosi: ap1.ekdosi });
+save(D, dp, 'dimosiefsi');
+ok('διπλό πάτημα (χάθηκε η απάντηση): ίδιο κείμενο, ίδιος χρήστης → όχι ψεύτικη σύγκρουση', !lathos(() => save(D, dp, 'dimosiefsi')));
+ok('πραγματική σύγκρουση εξακολουθεί να πιάνεται', /SYGKROUSI/.test(lathos(() => save(D, Object.assign({}, dp, { keimeno: 'Άλλο κείμενο.' }), 'dimosiefsi'))));
+const se = g.call('listaSelidon', [D]).filter(x => x.id === 'thriving')[0], af = g.call('afairesiSelidas', [D, 'thriving']);
+ok('αφαίρεση σελίδας: επιστρέφει τη νέα έκδοση (η επόμενη αποθήκευση δεν βγάζει σύγκρουση)', af.ekdosi === se.ekdosi + 1 && !lathos(() => g.call('apothikefsiSelidas', [D, Object.assign({}, se, { ekdosi: af.ekdosi }), false])));
+
 console.log('\n' + (N - LATHI.length) + '/' + N + ' σωστά');
 if (LATHI.length) { LATHI.forEach(l => console.log('  - ' + l)); process.exit(1); }

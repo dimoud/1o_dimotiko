@@ -307,6 +307,28 @@ def senaria(browser):
             ok(f'11. κινητό {w}px, {v}: χωρίς οριζόντια κύλιση', sw <= w, f'{sw}px')
         m.context.close()
 
+    # ── 14. Σελίδα: πολλά γρήγορα πατήματα στην αποθήκευση = μία αποθήκευση, με ορατή επιβεβαίωση (16 και 21/12/2026)
+    g14 = Pinakas(browser); g14.eisodos('diefthynsi'); P = g14.pg
+    kl = []
+    P.on('request', lambda r: kl.append(1) if r.method == 'POST' and 'apothikefsiSelidas' in (r.post_data or '') else None)
+    P.evaluate("() => nav('pages')"); P.wait_for_selector('#pList .post'); P.wait_for_timeout(300)
+    P.evaluate("() => { editPage(PAGES.filter(function (x) { return x.id === 'laxanokipoi'; })[0]); }"); P.wait_for_timeout(200)
+    P.evaluate("() => { $('p-per').value = 'Νέα περιγραφή.'; var b = document.querySelector('#pActions .btn.green'); for (var i = 0; i < 5; i++) b.click(); }")
+    P.wait_for_function("() => /Αποθηκεύτηκε στις/.test($('pMsg').textContent)", timeout=8000)
+    ok('14. σελίδα: 5 πατήματα → 1 αποθήκευση', len(kl) == 1, str(len(kl)))
+    ok('14. σελίδα: το κουμπί ξεκλειδώνει και δεν μένει παράθυρο σύγκρουσης', P.evaluate("() => !document.querySelector('#pActions .btn.green').disabled && !/μεταξύ/.test(($('dlgT').offsetParent ? $('dlgT').textContent : ''))"))
+    ok('14. σελίδα: φαίνεται η πορεία προς την ιστοσελίδα', P.evaluate("() => !$('pub').classList.contains('hidden')"))
+    P.evaluate("() => { document.querySelector('#pActions .btn.green').click(); }")
+    P.wait_for_timeout(1200)
+    ok('14. σελίδα: δεύτερη αποθήκευση αργότερα περνά', len(kl) == 2 and 'Αποθηκεύτηκε στις' in P.inner_text('#pMsg'), P.inner_text('#pMsg'))
+    # ── 15. Όνομα συντάκτη: δεν μεταφέρεται από ανάρτηση συναδέλφου (14/12/2026, «Μπαζάρ»)
+    P.evaluate("() => { store('onoma', 'Άλλος Δάσκαλος'); edit({ id: 'x1', katastasi: 'Πρόχειρο', imerominia: '2026-12-14', titlos: 'Χωρίς όνομα', enotita: '', fotografies: [], arxeia: [], syggrafeas: '' }); }")
+    ok('15. υπάρχουσα ανάρτηση χωρίς όνομα: δεν μπαίνει όνομα άλλου', P.evaluate("() => $('f-syg').value") == '')
+    P.evaluate('() => edit(null)')
+    ok('15. νέα ανάρτηση: προτείνεται το δικό του όνομα', P.evaluate("() => $('f-syg').value") == 'Άλλος Δάσκαλος')
+    ok('14–15. κανένα σφάλμα JavaScript', not g14.lathi_js, '; '.join(g14.lathi_js)[:300])
+    g14.kleise()
+
     for p, ονομα in ((d, 'δάσκαλος'), (D, 'Διευθύντρια')):
         ok(f'κανένα σφάλμα JavaScript ({ονομα})', not p.lathi_js, '; '.join(p.lathi_js)[:300])
     d.kleise(); D.kleise()

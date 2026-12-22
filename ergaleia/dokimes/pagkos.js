@@ -65,6 +65,7 @@ function neosPagkos(epiloges) {
     getId: () => onoma,
   });
   const root = fakelos('root'); root.createFolder('Φωτογραφίες'); root.createFolder('Έγγραφα');
+  const triggers = [];
   const sandbox = {
     console, JSON, Math, Date, String, Number, Array, Object, RegExp, Error, encodeURIComponent, decodeURIComponent,
     CacheService: { getScriptCache: () => ({ get: k => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; }, removeAll: ks => ks.forEach(k => delete cache[k]) }) },
@@ -78,7 +79,7 @@ function neosPagkos(epiloges) {
       computeDigest: (a, s) => Array.from(crypto.createHash('sha256').update(String(s)).digest()).map(b => (b > 127 ? b - 256 : b)),
     },
     MailApp: { sendEmail: (a, b, c, d) => { const m = typeof a === 'object' ? Object.assign({}, a) : { to: a, subject: b, body: c, opt: d }; if (m.attachments) m.attachments = m.attachments.map(x => ({ name: x.name, mime: x.mime, size: (x.bytes || []).length })); mail.push(m); }, getRemainingDailyQuota: () => 100 },
-    UrlFetchApp: { fetch: (url, o) => { dispatches.push({ url, o }); return { getResponseCode: () => (epiloges.githubKodikos || 204), getContentText: () => '{"workflow_runs":[]}' }; } },
+    UrlFetchApp: { fetch: (url, o) => { if (g.githubNekro) throw new Error('Μη διαθέσιμη διεύθυνση: ' + url); dispatches.push({ url, o }); return { getResponseCode: () => (epiloges.githubKodikos || 204), getContentText: () => '{"workflow_runs":[]}', getAllHeaders: () => ({}) }; } },
     DriveApp: {
       getFolderById: () => root, getRootFolder: () => root, getStorageUsed: () => 3e9, getStorageLimit: () => 15e9,
       getFileById: id => {
@@ -87,7 +88,7 @@ function neosPagkos(epiloges) {
       },
     },
     SpreadsheetApp: { getActive: () => ({ getSheetByName: n => S[n] || null, getId: () => 'fyllo-dokimis', insertSheet: n => (S[n] = new Sheet(n, [''])) }), flush: () => 0, getUi: () => { throw new Error('χωρίς UI'); }, WrapStrategy: { CLIP: 1 } },
-    ScriptApp: { getProjectTriggers: () => [], newTrigger: () => { const t = { timeBased: () => t, everyDays: () => t, everyMinutes: () => t, everyHours: () => t, atHour: () => t, onWeekDay: () => t, create: () => t }; return t; }, deleteTrigger: () => 0, WeekDay: {} },
+    ScriptApp: { getProjectTriggers: () => triggers.slice(), newTrigger: fn => { const t = { getHandlerFunction: () => fn, after: () => t, timeBased: () => t, everyDays: () => t, everyMinutes: () => t, everyHours: () => t, atHour: () => t, onWeekDay: () => t, create: () => { triggers.push(t); return t; } }; return t; }, deleteTrigger: t => { triggers.splice(triggers.indexOf(t), 1); }, WeekDay: {} },
     HtmlService: {}, ContentService: { MimeType: {} },
   };
   vm.createContext(sandbox);
@@ -103,7 +104,7 @@ function neosPagkos(epiloges) {
   props.EMAILS_SYNTAKTON = JSON.stringify(DASKALOI);
 
   const g = {
-    S, props, cache, mail, dispatches, arxeia, run, ON,
+    S, props, cache, mail, dispatches, triggers, githubNekro: false, arxeia, run, ON,
     /** Κλήση συνάρτησης του Code.gs όπως από το google.script.run: αντίγραφο JSON πάνω-κάτω, όπως στο πραγματικό. */
     call(fn, args) {
       const f = sandbox[fn];

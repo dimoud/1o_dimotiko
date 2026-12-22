@@ -476,7 +476,7 @@ function apothikefsi(token, d, energeia) {
       if (r && !idia) { r = null; d.neo_id = ''; }   // σπάνια σύμπτωση κωδικού με ανάρτηση άλλου: νέος κωδικός, τίποτα δεν πατιέται
       epanalipsi = !!r;
     }
-    if (r && !epanalipsi) elegxosEkdosis_(r, d.ekdosi);
+    if (r && !epanalipsi) elegxosEkdosis_(r, d.ekdosi, d, poios_(s, d));
     var OLES = enotitesOles_();
     var pedia = {
       imerominia: d.imerominia, titlos: d.titlos.trim(), enotita: d.enotita,
@@ -615,10 +615,13 @@ function mikrografies(token, ids) {
 /** Οριστική αφαίρεση φωτογραφίας (π.χ. ανάκληση συγκατάθεσης): κάδος Drive, 30 ημέρες. Μόνο Διεύθυνση. */
 function afairesiFotografias(token, anartisiId, fotoId) {
   synedria_(token, 'diefthynsi');
-  var r = vres_('anartiseis', anartisiId);
-  if (!r) throw new Error('Δεν βρέθηκε η ανάρτηση.');
-  var fot = json_(r.fotografies, []).filter(function (f) { return f.id !== fotoId; });
-  grapse_(fyllo_('anartiseis'), r._row, { fotografies: JSON.stringify(fot) });
+  var lock = kleidoma_(), r;   // δύο γρήγορες αφαιρέσεις μαζί δεν πατάνε η μία την άλλη
+  try {
+    r = vres_('anartiseis', anartisiId);
+    if (!r) throw new Error('Δεν βρέθηκε η ανάρτηση.');
+    var fot = json_(r.fotografies, []).filter(function (f) { return f.id !== fotoId; });
+    grapse_(fyllo_('anartiseis'), r._row, { fotografies: JSON.stringify(fot) });
+  } finally { lock.releaseLock(); }
   try { DriveApp.getFileById(fotoId).setTrashed(true); } catch (e) {}
   katagrafi_('διεύθυνση', 'Διεύθυνση', 'Αφαίρεση φωτογραφίας', anartisiId, r.titlos);
   var ap = { ok: true, minima: 'Η φωτογραφία αφαιρέθηκε. Θα φύγει από τον ιστότοπο μέσα σε μισή ώρα.' };
@@ -674,7 +677,7 @@ function apothikefsiSelidas(token, d, dimosiefsi) {
     var sh = fyllo_('selides'); stili_(sh, 'ekdosi'); stili_(sh, 'teleftaios');
     var r = vres_('selides', d.id);
     if (!r) throw new Error('Δεν βρέθηκε η σελίδα.');
-    elegxosEkdosis_(r, d.ekdosi);
+    elegxosEkdosis_(r, d.ekdosi, d, poios_(s));
     ekd = (Number(r.ekdosi) || 0) + 1;
     var allagi = { titlos: d.titlos, perigrafi: d.perigrafi, keimeno: d.keimeno, simeiosi: d.simeiosi || '',
       katastasi: d.katastasi, arxeia: JSON.stringify(d.arxeia || []), fotografies: JSON.stringify(d.fotografies || []), tropopoiisi: new Date(),
@@ -731,7 +734,7 @@ function afairesiSelidas(token, id, epanafora) {
   } finally { lock.releaseLock(); }
   katagrafi_('διεύθυνση', 'Διεύθυνση', epanafora ? 'Επαναφορά σελίδας' : 'Αφαίρεση σελίδας', id, r.titlos);
   return { ok: true, minima: epanafora ? 'Η σελίδα θα ξαναφανεί στην ιστοσελίδα μέσα σε μισή ώρα.' : 'Η σελίδα θα αφαιρεθεί από την ιστοσελίδα μέσα σε μισή ώρα. Μπορείτε να την επαναφέρετε όποτε θέλετε.',
-           github: ksekinaDimosiefsi_() };
+           ekdosi: (Number(r.ekdosi) || 0) + 1, github: ksekinaDimosiefsi_() };
 }
 
 /* ═══════════════ Ρυθμίσεις Διεύθυνσης ═══════════════ */
@@ -797,8 +800,11 @@ function katastasiDimosiefsis(token) {
   if (v) return JSON.parse(v);
   var p = P(), t = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO');
   if (!t) return { runs: [], xoris_kleidi: true };
-  var res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/runs?per_page=6', {
-    muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  var res;
+  try {
+    res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/runs?per_page=6', {
+      muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  } catch (e) { return { runs: [], sfalma: 0 }; }   // «Μη διαθέσιμη διεύθυνση»: παροδικό· ο Πίνακας ξαναρωτά σε 15 δευτερόλεπτα, χωρίς μήνυμα σφάλματος
   if (res.getResponseCode() !== 200) return { runs: [], sfalma: res.getResponseCode() };
   var o = { runs: JSON.parse(res.getContentText()).workflow_runs.map(function (r) {
     return { status: r.status, conclusion: r.conclusion, created: r.created_at, updated: r.updated_at }; }) };
@@ -809,17 +815,38 @@ function katastasiDimosiefsis(token) {
 function ksekinaDimosiefsi_() {
   var p = P(), t = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO');
   if (!t) return { ok: false, minima: 'Δεν έχει οριστεί κλειδί GitHub· η αλλαγή αποθηκεύτηκε αλλά δεν δημοσιεύτηκε.' };
-  var res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/dispatches', {
-    method: 'post', muteHttpExceptions: true, contentType: 'application/json',
-    headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-    payload: JSON.stringify({ ref: 'main' })
-  });
+  var res;
+  try {
+    res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/dispatches', {
+      method: 'post', muteHttpExceptions: true, contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      payload: JSON.stringify({ ref: 'main' })
+    });
+  } catch (e) { return ekkremis_(p, String((e && e.message) || e)); }
   var c = res.getResponseCode();
-  if (c === 204) { p.setProperty('TELEFTAIA_ENTOLI', String(Date.now())); CacheService.getScriptCache().remove('gh_runs'); return { ok: true }; }
+  if (c >= 500 || c === 429) return ekkremis_(p, 'κωδικός ' + c);
+  if (c === 204) { p.setProperty('TELEFTAIA_ENTOLI', String(Date.now())); p.deleteProperty('EKKREMEI'); CacheService.getScriptCache().remove('gh_runs'); return { ok: true }; }
+  p.deleteProperty('EKKREMEI');   // μόνιμη άρνηση (π.χ. κλειδί): μία ειδοποίηση, όχι επανάληψη κάθε μισή ώρα
   katagrafi_('σύστημα', '', 'Αποτυχία εντολής δημοσίευσης (' + c + ')', '', '');
   eidopoiisiSystimatos_('Η δημοσίευση δεν ξεκίνησε', 'Το GitHub απάντησε με κωδικό ' + c + (c === 401 || c === 403 ? ': το κλειδί GitHub έληξε ή ακυρώθηκε. Φτιάξτε νέο κλειδί και βάλτε το στις Ιδιότητες του σεναρίου (GITHUB_TOKEN).' : '.') +
     '\nΟι αλλαγές είναι αποθηκευμένες στο Φύλλο· θα δημοσιευτούν μόλις αποκατασταθεί η σύνδεση.\n\n' + res.getContentText().slice(0, 300));
   return { ok: false, minima: 'Η αλλαγή αποθηκεύτηκε, αλλά η δημοσίευση δεν ξεκίνησε (κωδικός ' + c + '). Ενημερώστε την τεχνική υποστήριξη.' };
+}
+
+/* Η Google δεν έφτασε στο GitHub (παροδικό, ~2% των κλήσεων· 21/12/2026: η Διεύθυνση είδε σφάλμα ενώ η ανάρτηση είχε αποθηκευτεί).
+ * Η αλλαγή είναι ήδη στο Φύλλο: κρατάμε την εντολή σε εκκρεμότητα και ξαναδοκιμάζουμε μόνοι μας σε 1 λεπτό, και μετά ο φύλακας κάθε μισή ώρα. */
+function ekkremis_(p, aitia) {
+  var apo = Number(p.getProperty('EKKREMEI') || 0);
+  if (!apo) { p.setProperty('EKKREMEI', String(Date.now())); try { katagrafi_('σύστημα', '', 'Η δημοσίευση θα ξαναδοκιμαστεί αυτόματα (δεν απάντησε το GitHub)', '', ''); } catch (e) {} }
+  if (!apo || Date.now() - apo < 6 * 60000) try {
+    if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'epanalipsiDimosiefsis'; })) ScriptApp.newTrigger('epanalipsiDimosiefsis').timeBased().after(60000).create();
+  } catch (e) {}
+  console.warn('Δημοσίευση σε εκκρεμότητα: ' + aitia);
+  return { ok: true, ekkremei: true };
+}
+function epanalipsiDimosiefsis() {
+  try { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'epanalipsiDimosiefsis') ScriptApp.deleteTrigger(t); }); } catch (e) {}
+  if (P().getProperty('EKKREMEI')) ksekinaDimosiefsi_();
 }
 
 /* ═══════════════ Αντίγραφα, ιστορικό, ειδοποιήσεις ═══════════════ */
@@ -900,8 +927,20 @@ function fylakas() {
   var p = P(), t = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO');
   try { elegxosXorou_(p, Utilities.formatDate(new Date(), 'Europe/Athens', 'yyyy-MM-dd')); } catch (e) {}
   if (!t || !repo) return;
-  var res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/runs?per_page=5', {
-    muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  var ekkr = Number(p.getProperty('EKKREMEI') || 0);
+  if (ekkr) {   // εντολή που δεν έφτασε στο GitHub: ξανά τώρα, χωρίς να περιμένει
+    var re = ksekinaDimosiefsi_();
+    if (re.ekkremei && Date.now() - ekkr > 3 * 3600000 && !p.getProperty('FYLAKAS_EIDOP')) {
+      eidopoiisiSystimatos_('Η ιστοσελίδα δεν ενημερώνεται', 'Το GitHub δεν απαντά εδώ και πάνω από 3 ώρες. Οι αλλαγές είναι αποθηκευμένες στο Φύλλο και η δημοσίευση ξαναδοκιμάζεται αυτόματα κάθε μισή ώρα.');
+      p.setProperty('FYLAKAS_EIDOP', String(Date.now()));
+    }
+    return;
+  }
+  var res;
+  try {
+    res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/dimosieusi.yml/runs?per_page=5', {
+      muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  } catch (e) { console.warn('Φύλακας: ' + e); return; }   // παροδικό· ξανά σε μισή ώρα
   var code = res.getResponseCode(), h = res.getAllHeaders(), simera = Utilities.formatDate(new Date(), 'Europe/Athens', 'yyyy-MM-dd');
   // 1. Λήξη κλειδιού GitHub: προειδοποίηση 14 ημέρες πριν, μία φορά την εβδομάδα
   var lixi = h['github-authentication-token-expiration'] || h['Github-Authentication-Token-Expiration'];
@@ -1164,9 +1203,12 @@ function poios_(s, d) {
 }
 /* Αισιόδοξος έλεγχος ταυτόχρονης αλλαγής: η συσκευή στέλνει την έκδοση που άνοιξε· αν στο μεταξύ
  * αποθήκευσε κάποιος άλλος, η αποθήκευση σταματά (ο Πίνακας ρωτά τι θα γίνει) αντί να σβήσει τη δουλειά του. */
-function elegxosEkdosis_(r, ekdosi) {
+function elegxosEkdosis_(r, ekdosi, d, poios) {
   if (ekdosi === undefined || ekdosi === null || ekdosi === '') return;   // παλιά καρτέλα χωρίς έκδοση
   if ((Number(r.ekdosi) || 0) === Number(ekdosi)) return;
+  // ίδιος χρήστης, ίδιο κείμενο, αμέσως επόμενη έκδοση: ξαναπάτησε γιατί δεν είδε την απάντηση (κόπηκε η σύνδεση)· δεν είναι σύγκρουση
+  if (d && poios && Number(r.ekdosi) === Number(ekdosi) + 1 && String(r.teleftaios || '') === poios &&
+      String(r.titlos || '').trim() === String(d.titlos || '').trim() && String(r.keimeno || '').trim() === String(d.keimeno || '').trim()) return;
   var t = r.tropopoiisi instanceof Date ? Utilities.formatDate(r.tropopoiisi, 'Europe/Athens', 'HH:mm, dd/MM') : '';
   throw new Error('SYGKROUSI|' + String(r.teleftaios || 'άλλος χρήστης') + '|' + t + '|' + r.id);
 }

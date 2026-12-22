@@ -246,7 +246,7 @@ def main():
     json.dump(base, open(dd / 'selides.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     with open(dims_p, 'w') as fh:
         json.dump(dims, fh)
-    print(f'Από το Φύλλο: {len(out)} αναρτήσεις, {len(apo)} σελίδες, {nea} νέες φωτογραφίες.')
+    print(f'Από το Φύλλο: {len(out)} αναρτήσεις, {len(apo)} σελίδες, {len(leipoun) - len(apotyximena) + nea} νέες φωτογραφίες.')
 
 
 if __name__ == '__main__':

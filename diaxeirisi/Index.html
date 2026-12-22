@@ -476,7 +476,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{padding:6px;border
   <div id="pDocs"></div>
   <label class="tick" style="margin-top:18px"><input type="checkbox" id="p-draft"> Να μην εμφανίζεται ακόμα (πρόχειρο)</label>
   <div id="pMsg"></div>
-  <div class="actions">
+  <div class="actions" id="pActions">
    <button class="btn light wide" onclick="showPagePreview()">👁️ Προεπισκόπηση</button>
    <button class="btn green wide" onclick="savePage(true)">✅ Αποθήκευση και δημοσίευση</button>
    <button class="btn light wide" onclick="nav('pages')">Πίσω</button>
@@ -772,7 +772,7 @@ function login(e) {
   run('syndesi', [$('kod').value, em], function (r) {
     if (!r.ok) { msg('loginMsg', r.minima, 'bad'); return; }
     T = r.token; ROLE = r.rolos; OPT = r.epiloges; $('kod').value = '';
-    if (r.onoma && !store('onoma')) store('onoma', r.onoma);
+    if (r.onoma) store('onoma', r.onoma);   // κοινός υπολογιστής: όχι το όνομα του προηγούμενου συναδέλφου
     try { sessionStorage.setItem('t', T); sessionStorage.setItem('r', ROLE); sessionStorage.setItem('o', JSON.stringify(OPT)); } catch (x) {}
     start();
   }, 'loginMsg', $('bLogin'));
@@ -1509,7 +1509,7 @@ function edit(a, fromProp) {
     CUR.fotografies = JSON.parse(p.fotografies || '[]'); CUR.arxeia = JSON.parse(p.arxeia || '[]'); CUR.taxeis = p.taxeis; CUR.diktya = p.diktya; CUR.synainesi = p.synainesi; if (p.alles_enotites != null) CUR.alles_enotites = p.alles_enotites; }
   $('edTitle').textContent = a ? 'Αλλαγή ανάρτησης' + (CUR.arithmos ? ' · Νο ' + CUR.arithmos : '') : 'Νέα ανάρτηση';
   $('edState').className = 'badge b-' + CUR.katastasi.replace(' ', '_'); $('edState').textContent = CUR.katastasi;
-  $('f-titl').value = CUR.titlos; $('f-imer').value = CUR.imerominia; $('f-vid').value = CUR.video || ''; $('f-syg').value = CUR.syggrafeas || store('onoma') || '';
+  $('f-titl').value = CUR.titlos; $('f-imer').value = CUR.imerominia; $('f-vid').value = CUR.video || ''; $('f-syg').value = CUR.syggrafeas || (CUR.id && ROLE === 'diefthynsi' ? '' : store('onoma')) || '';   // η Διεύθυνση διορθώνει ανάρτηση χωρίς όνομα: δεν μπαίνει μόνο του όνομα άλλου
   $('f-syn').checked = !!CUR.synainesi; setChips('f-tax', CUR.taxeis); setChips('f-dik', CUR.diktya); setChips('f-alles', CUR.alles_enotites); setSec(CUR.enotita);
   var hasTable = false;   // οι πίνακες υποστηρίζονται πλέον στον επεξεργαστή
   $('rte').classList.toggle('hidden', hasTable); $('tb').classList.toggle('hidden', hasTable); $('plain').classList.toggle('hidden', !hasTable);
@@ -1901,7 +1901,7 @@ function save(en, btn) {
     return;
   }
   if (btn) btn._ok = false;
-  if (d.syggrafeas) store('onoma', d.syggrafeas);
+  if (d.syggrafeas && !d.id) store('onoma', d.syggrafeas);   // μόνο από δική του νέα ανάρτηση, όχι όταν διορθώνει ανάρτηση συναδέλφου
   var prk = prKleidi_();
   fylaxeTora_(); SAVING = true; msg('edMsg', 'Αποθήκευση…', 'info');
   document.querySelectorAll('#edActions button').forEach(function (b) { b.disabled = true; });
@@ -1939,19 +1939,23 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
     return u;
   }
   function syndesmos(url, k) { var ex = url.indexOf('http') === 0; return '<a href="' + url + '"' + (ex ? ' target="_blank" rel="noopener"' : '') + '>' + k + (ex ? '<span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span>' : '') + '</a>'; }
-  function inline(s) {
-    s = e(ontotites_(s).replace(/\u00a0/g, ' ')); var kr = [];   // όπως md.apokodikopoiisi: «&amp;» → «&» πριν από τη διαφυγή
-    function krata(x) { kr.push(x); return NUL + (kr.length - 1) + NUL; }
-    s = s.replace(/\[([^\]]+)\]\(#[^)\s]*\)/g, '$1');   // άγκυρες του παλιού WordPress → σκέτο κείμενο (όπως build/md.py)
-    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^)\s]+)\)/g, function (m, k, u) { return krata(syndesmos(eq(katharoUrl(u)), k)); });
-    s = s.replace(URL_RE, function (m, u) { u = katharoUrl(u); return krata(syndesmos(eq(u), e(u.split('//').slice(1).join('//').replace(/\/+$/, '')))); });
-    s = s.replace(MAIL_RE, function (m, a) { return krata('<a href="mailto:' + a + '">' + a + '</a>'); });
-    s = s.replace(MORFI_RE, function (m, t, x) { var k = t.split(',').filter(function (z) { return MORFES[z]; }); return k.length ? '<span class="' + k.map(function (z) { return 't-' + z; }).join(' ') + '">' + x + '</span>' : x; });
+  function emfasi(s) {   // όπως το _emfasi του build/md.py
     s = s.replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])/g, '* *');   // κολλημένα πλάγια «*α**β*»
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/==(.+?)==/g, '<mark>$1</mark>');
     s = s.replace(/(?<![\p{L}\p{N}_*])\*(?!\s)(.+?)(?<!\s)\*(?![\p{L}\p{N}_*])/gu, '<em>$1</em>');
     s = s.split('**').join('');
+    return s;
+  }
+  function inline(s) {
+    s = e(ontotites_(s).replace(/\u00a0/g, ' ')); var kr = [];   // όπως md.apokodikopoiisi: «&amp;» → «&» πριν από τη διαφυγή
+    function krata(x) { kr.push(x); return NUL + (kr.length - 1) + NUL; }
+    s = s.replace(/\[([^\]]+)\]\(#[^)\s]*\)/g, '$1');   // άγκυρες του παλιού WordPress → σκέτο κείμενο (όπως build/md.py)
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^)\s]+)\)/g, function (m, k, u) { k = emfasi(k); return krata(syndesmos(eq(katharoUrl(u)), k)); });
+    s = s.replace(URL_RE, function (m, u) { u = katharoUrl(u); return krata(syndesmos(eq(u), e(u.split('//').slice(1).join('//').replace(/\/+$/, '')))); });
+    s = s.replace(MAIL_RE, function (m, a) { return krata('<a href="mailto:' + a + '">' + a + '</a>'); });
+    s = s.replace(MORFI_RE, function (m, t, x) { var k = t.split(',').filter(function (z) { return MORFES[z]; }); return k.length ? '<span class="' + k.map(function (z) { return 't-' + z; }).join(' ') + '">' + x + '</span>' : x; });
+    s = emfasi(s);
     s = s.split('  \n').join('<br>\n');
     return s.replace(new RegExp(NUL + '(\\d+)' + NUL, 'g'), function (m, i) { return kr[+i]; });
   }
@@ -2163,16 +2167,28 @@ function afairesiSelidasUI() {
   var ep = PCUR.katastasi === 'Αποσυρμένη';
   dlg(ep ? { icon: '♻️', title: 'Επαναφορά σελίδας', text: '«' + PCUR.titlos + '» θα ξαναφανεί στην ιστοσελίδα και στο μενού μέσα σε μισή ώρα.', ok: 'Ναι, επαναφορά', kind: 'green' }
          : { icon: '🗑️', title: 'Αφαίρεση σελίδας', text: '«' + PCUR.titlos + '» θα φύγει από την ιστοσελίδα και από το μενού μέσα σε μισή ώρα. Το κείμενο κρατιέται: την επαναφέρετε όποτε θέλετε από εδώ.', ok: 'Ναι, αφαίρεση', kind: 'coral' }, function () {
-    run('afairesiSelidas', [T, PCUR.id, ep], function (r) { msg('pMsg', '✔ ' + r.minima, 'ok'); PCUR.katastasi = ep ? 'Δημοσιευμένη' : 'Αποσυρμένη'; $('p-draft').checked = false;
+    run('afairesiSelidas', [T, PCUR.id, ep], function (r) { msg('pMsg', '✔ ' + r.minima, 'ok'); if (r.ekdosi !== undefined) PCUR.ekdosi = r.ekdosi; PCUR.katastasi = ep ? 'Δημοσιευμένη' : 'Αποσυρμένη'; $('p-draft').checked = false;
       $('pAfair').textContent = ep ? '🗑️ Αφαίρεση της σελίδας από την ιστοσελίδα' : '♻️ Επαναφορά της σελίδας στην ιστοσελίδα'; }, 'pMsg');
   });
 }
+var PSAVING = false;
 function savePage(pub) {
+  if (PSAVING) return;   // ένα πάτημα = μία αποθήκευση (16 και 21/12/2026: η ίδια σελίδα αποθηκεύτηκε έως 5 φορές)
+  if (!$('p-titl').value.trim()) { msg('pMsg', 'Γράψτε τίτλο για τη σελίδα (βήμα 1).', 'bad'); $('p-titl').focus(); return; }
   if (BUSY) { dlg({ icon: '⏳', title: 'Ανεβαίνουν ακόμα φωτογραφίες', text: 'Περιμένετε λίγα δευτερόλεπτα να τελειώσουν και πατήστε ξανά.', cancel: false }); return; }
   var d = { id: PCUR.id, titlos: $('p-titl').value, perigrafi: $('p-per').value, keimeno: htmlToMd($('prte')), simeiosi: PCUR.simeiosi || '',
             katastasi: PCUR.katastasi === 'Αποσυρμένη' ? 'Αποσυρμένη' : $('p-draft').checked ? 'Πρόχειρο' : 'Δημοσιευμένη', arxeia: PCUR.arxeia, fotografies: PCUR.fotografies.filter(function (f) { return f.id; }).map(function (f) { var o = { id: f.id, perigrafi: f.perigrafi || '' }; if (f.anartisi) o.anartisi = f.anartisi; return o; }),
             ekdosi: PCUR.ekdosi || 0, omada: $('p-omada').value };
-  run('apothikefsiSelidas', [T, d, pub], function (r) { prSvise_('ps_' + d.id); PCUR.ekdosi = r.ekdosi; PCUR.omada = d.omada; BROMIKO = false; PCUR.katastasi = d.katastasi; PCUR.keimeno = d.keimeno; PCUR.titlos = d.titlos; PCUR.perigrafi = d.perigrafi; msg('pMsg', '✔ ' + r.minima, 'ok'); }, 'pMsg');
+  var koumpi = $('pActions').querySelector('.btn.green'), ola = $('pActions').querySelectorAll('button'), selida = PCUR;
+  var xekleidose = function () { PSAVING = false; ola.forEach(function (b) { b.disabled = false; }); koumpi.textContent = '✅ Αποθήκευση και δημοσίευση'; };
+  PSAVING = true; ola.forEach(function (b) { b.disabled = true; }); koumpi.textContent = '⏳ Αποθηκεύεται…'; msg('pMsg', 'Αποθήκευση… Περιμένετε λίγα δευτερόλεπτα.', 'info');
+  run('apothikefsiSelidas', [T, d, pub], function (r) {
+    xekleidose();
+    prSvise_('ps_' + d.id); selida.ekdosi = r.ekdosi; selida.omada = d.omada; BROMIKO = false; selida.katastasi = d.katastasi; selida.keimeno = d.keimeno; selida.titlos = d.titlos; selida.perigrafi = d.perigrafi;
+    var kako = r.github && !r.github.ok, wra = new Date().toTimeString().slice(0, 5);
+    msg('pMsg', '✔ Αποθηκεύτηκε στις ' + wra + '. ' + (kako ? r.github.minima : d.katastasi === 'Δημοσιευμένη' ? 'Θα φανεί στην ιστοσελίδα μέσα σε μισή ώρα· δεν χρειάζεται να ξαναπατήσετε.' : 'Δεν εμφανίζεται στην ιστοσελίδα (' + (d.katastasi === 'Αποσυρμένη' ? 'έχει αφαιρεθεί' : 'πρόχειρο') + ').'), kako ? 'bad' : 'ok');
+    if (pub && d.katastasi === 'Δημοσιευμένη' && r.github && r.github.ok) parakolouthisi(d.titlos);
+  }, 'pMsg', null, xekleidose);
 }
 
 /* ─── ρυθμίσεις ─── */
