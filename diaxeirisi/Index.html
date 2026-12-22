@@ -1940,7 +1940,7 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
   }
   function syndesmos(url, k) { var ex = url.indexOf('http') === 0; return '<a href="' + url + '"' + (ex ? ' target="_blank" rel="noopener"' : '') + '>' + k + (ex ? '<span class="sr-only"> (ανοίγει σε νέα καρτέλα)</span>' : '') + '</a>'; }
   function emfasi(s) {   // όπως το _emfasi του build/md.py
-    s = s.replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])/g, '* *');   // κολλημένα πλάγια «*α**β*»
+    s = s.replace(/(?<![*\p{L}\p{N}_])\*(?![\s*])[^*]+(?:\*\*[^*]+)+\*(?!\*)/gu, function (m) { return m.split('**').join('* *'); });   // κολλημένα πλάγια «*α**β*»
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/==(.+?)==/g, '<mark>$1</mark>');
     s = s.replace(/(?<![\p{L}\p{N}_*])\*(?!\s)(.+?)(?<!\s)\*(?![\p{L}\p{N}_*])/gu, '<em>$1</em>');
@@ -1989,7 +1989,7 @@ var siteMd = (function () {   // μεταφορά του build/md.py γραμμ�
       if (!gs) { kp(); kli(); return; }
       var al = '', ms = gs.match(STOIX_RE);
       if (ms) { al = ms[1]; gs = gs.slice(ms[0].length); g = gs + (/  $/.test(g) ? '  ' : ''); if (!gs) return; }
-      if ((m = gs.match(/^(#{1,4})\s+(.*)/))) { kp(); kli(); var h = Math.min(6, epipedo + Math.max(0, m[1].length - 3)); out.push('<h' + h + kl(al) + '>' + inline(m[2].replace(/^[* ]+|[* ]+$/g, '').replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])/g, ' ')) + '</h' + h + '>'); return; }
+      if ((m = gs.match(/^(#{1,4})\s+(.*)/))) { kp(); kli(); var h = Math.min(6, epipedo + Math.max(0, m[1].length - 3)); out.push('<h' + h + kl(al) + '>' + inline(m[2].replace(/^[* ]+|[* ]+$/g, '').replace(/(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])(?!\{\{[a-z0-9,]+:\s*[.,;:!?»)])/g, ' ')) + '</h' + h + '>'); return; }
       if ((m = gs.match(/^(?:[-•·*]|(\d+)[.)])\s+(.*)/)) && gs.indexOf('**') !== 0) { kp(); var tg = m[1] ? 'ol' : 'ul'; if (!lista || lista[0] !== tg) { kli(); lista = [tg, []]; } lista[1].push(m[2]); return; }
       kli();
       if (al && para.length) kp();

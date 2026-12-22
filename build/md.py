@@ -73,11 +73,14 @@ def _syndesmos(url, keimeno):
     return f'<a href="{url}"{attr}>{keimeno}{sr}</a>'
 
 
-_KOLLIMENA = re.compile(r'(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])')
+# «*α**β*» (δύο πλάγια κολλημένα, από το WordPress): ΜΟΝΟ όταν ανοίγει και κλείνει με μονό αστεράκι. Σωστό έντονο που το ακολουθεί
+# αμέσως κάτι άλλο («**{{mple:Σχολείο}}**{{mple:,}}») δεν πειράζεται (λάθος 7–22/12/2026: 10 αναρτήσεις έχασαν τα έντονα)
+_KOLLIMENA = re.compile(r'(?<![*\w])\*(?![\s*])[^*]+(?:\*\*[^*]+)+\*(?!\*)')
+_KOLL_TITLOU = re.compile(r'(?<=[^\s(«\[*])\*\*(?=[^\s.,;:!?»)\]*])(?!\{\{[a-z0-9,]+:\s*[.,;:!?»)])')
 
 
 def _emfasi(s):   # έντονα, επισήμανση, πλάγια (και μέσα στον τίτλο συνδέσμου)
-    s = _KOLLIMENA.sub('* *', s)        # «*α**β*» (δύο πλάγια κολλημένα, από το WordPress) → «*α* *β*»
+    s = _KOLLIMENA.sub(lambda m: m.group(0).replace('**', '* *'), s)        # «*α**β*» (δύο πλάγια κολλημένα, από το WordPress) → «*α* *β*»
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'==(.+?)==', r'<mark>\1</mark>', s)
     s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
@@ -175,7 +178,7 @@ def pros_html(keimeno, epipedo_titlou=2):
         if m:
             kleise_para(); kleise_lista()
             h = min(6, epipedo_titlou + max(0, len(m.group(1)) - 3))
-            out.append(f'<h{h}{kl(al)}>{inline(_KOLLIMENA.sub(" ", m.group(2).strip("* ")))}</h{h}>')   # στον τίτλο το «**» ανάμεσα σε λέξεις είναι κολλημένα πλάγια
+            out.append(f'<h{h}{kl(al)}>{inline(_KOLL_TITLOU.sub(" ", m.group(2).strip("* ")))}</h{h}>')   # στον τίτλο το «**» ανάμεσα σε λέξεις είναι κολλημένα πλάγια
             continue
         m = re.match(r'^(?:[-•·*]|(\d+)[.)])\s+(.*)', gs)
         if m and not gs.startswith('**'):
