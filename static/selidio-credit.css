@@ -1,0 +1,30 @@
+/* ============================================================
+   ΥΠΟΓΡΑΦΗ SELIDIO DESIGNS, v1 (28/12/2026): ίδια σε όλους τους ιστότοπους
+   Μία γραμμή: Σχεδίαση ιστοτόπου, σήμα, όνομα | δικαιώματα και έτος. Φόντο, χρώμα και γράμματα τα παίρνει από το υποσέλιδο της σελίδας.
+   Κίνηση: ανά 7 s το φύλλο του σήματος σηκώνεται γύρω από το τσάκισμα και ξανακάθεται. Εκτός οθόνης δεν τρέχει τίποτα.
+   Ρυθμίσεις ανά ιστότοπο: --xsig-font (γράμματα του ονόματος), --xsig-pad, --xsig-color, --xsig-bg.
+   ============================================================ */
+.xsig{position:relative;display:flex;align-items:center;justify-content:center;gap:0 18px;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:var(--xsig-pad,10px 20px);background:var(--xsig-bg,none);color:var(--xsig-color,inherit);font-size:14px;line-height:1.4;letter-spacing:0;text-transform:none;text-align:center;white-space:nowrap}
+.xsig .xsig-copy,.xsig .xsig-by{font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:inherit;opacity:.74}
+.xsig .xsig-copy{padding-left:18px;border-left:1px solid color-mix(in srgb,currentColor 45%,transparent)}
+.xsig .xsig-copy span{font:inherit;letter-spacing:inherit;color:inherit;opacity:1}
+.xsig .xsig-a{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}
+.xsig .xsig-m{display:block;flex:none;width:23px;height:23px;max-width:none;margin:0;overflow:visible;color:inherit;fill:currentColor}
+.xsig .xsig-n{font-family:var(--xsig-font,inherit);font-size:17px;font-weight:600;letter-spacing:0;color:inherit;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s}
+.xsig .xsig-a:hover .xsig-n,.xsig .xsig-a:focus-visible .xsig-n{background-size:100% 1px}
+.xsig-a:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+/* άξονας στροφής = η χορδή του τσακίσματος, από (168,456) ως (456,188) */
+.xsig-f{transform-box:view-box;transform-origin:312px 322px;transform:rotate(-42.94deg) scaleY(1) rotate(42.94deg)}
+@media(prefers-reduced-motion:no-preference){
+  .xsig-a{content-visibility:auto;contain-intrinsic-size:auto 300px auto 44px}
+  .xsig-f{animation:xsig-f 7s cubic-bezier(.45,0,.25,1) infinite}
+}
+html.motion-paused .xsig-f{animation:none}
+@keyframes xsig-f{0%,14%,46%,100%{transform:rotate(-42.94deg) scaleY(1) rotate(42.94deg)}30%{transform:rotate(-42.94deg) scaleY(.38) rotate(42.94deg)}}
+/* σελίδα που αλλάζει γλώσσα επί τόπου: δύο κείμενα, φαίνεται όποιο ταιριάζει στο lang του html */
+html:lang(en) .xsig-el,html:not(:lang(en)) .xsig-en{display:none}
+@media(max-width:860px){.xsig{gap:0 14px;padding:var(--xsig-pad,8px 12px)}.xsig .xsig-copy{padding-left:14px}.xsig-l{display:none}}
+@media(max-width:420px){.xsig{gap:0 8px}.xsig .xsig-copy{padding-left:8px}.xsig .xsig-copy,.xsig .xsig-by{font-size:13px}.xsig .xsig-a{gap:6px}.xsig .xsig-n{font-size:15px}.xsig .xsig-m{width:20px;height:20px}}
+@media(max-width:380px){.xsig .xsig-copy,.xsig .xsig-by{font-size:12px}.xsig .xsig-n{font-size:14px}.xsig .xsig-m{width:18px;height:18px}}
+@media(max-width:350px){.xsig .xsig-copy{display:none}}
+@media(prefers-reduced-motion:reduce){.xsig .xsig-n{transition:none}}

@@ -145,7 +145,7 @@ def ypo(r, etos):
  <div class="wrap foot-base">
   <p>Τα κείμενα και οι φωτογραφίες ανήκουν στη σχολική μονάδα· η αναδημοσίευση φωτογραφιών μαθητών δεν επιτρέπεται.</p>{admin}
  </div>
-  <div class="xsig xsig--xorigia"><span class="xsig-a"><span class="xsig-by">Σχεδιασμός και ανάπτυξη ιστοσελίδας: ευγενική, αφιλοκερδής χορηγία της</span><span class="xsig-m" aria-hidden="true"><i></i><i></i><i></i></span><span class="xsig-n">Expertease Designs</span></span><span class="xsig-copy">Με επιφύλαξη παντός δικαιώματος © {etos} 1ο Δημοτικό Σχολείο Πολίχνης</span></div>
+  <div class="xsig xsig--xorigia"><span class="xsig-a"><span class="xsig-by">Σχεδιασμός και ανάπτυξη ιστοσελίδας: ευγενική, αφιλοκερδής χορηγία της</span><svg class="xsig-m" width="23" height="23" viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(-56 -56)"><path fill-rule="evenodd" d="M144 56H368A88 88 0 0 1 456 144V164C402 192 346 211 288 227C250 238 222 257 205 292C184 336 167 392 144 456A88 88 0 0 1 56 368V144A88 88 0 0 1 144 56ZM140 122a20 20 0 1 0 .01 0ZM200 122a20 20 0 1 0 .01 0ZM260 122a20 20 0 1 0 .01 0Z"/><path class="xsig-f" d="M168 456C190 398 206 346 226 304C240 274 260 259 292 250C350 234 406 216 456 188C406 326 306 420 168 456Z"/></g></svg><span class="xsig-n">Selidio Designs</span></span><span class="xsig-copy">Με επιφύλαξη παντός δικαιώματος © {etos} 1ο Δημοτικό Σχολείο Πολίχνης</span></div>
 </footer>'''
 
 
@@ -199,7 +199,7 @@ def selida(*, r, nav_html, titlos, perigrafi, path, soma, h1_titlos=None, ld=Non
 <link rel="preload" href="/static/fonts/commissioner-greek-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/commissioner-greek-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css?v={{V}}">
-<link rel="stylesheet" href="/static/expertease-credit.css?v={{V}}">
+<link rel="stylesheet" href="/static/selidio-credit.css?v={{V}}">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim-ready');setTimeout(function(){{document.documentElement.classList.add('rv-fallback')}},2500)</script>
 {ga_head}{extra_head}{lds}</head>
 <body class="{omada_xromatos(path)}">
